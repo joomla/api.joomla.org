@@ -71,6 +71,11 @@
                             </ul>
                         </li>
                     </ul>
+                    <form class="api-search" id="api-search" role="search" data-index="{{ path('search-index.js') }}" hidden>
+                        <label for="api-search-query" class="visually-hidden">Search the API</label>
+                        <input type="search" id="api-search-query" class="form-control api-search__input" placeholder="Search classes, interfaces, …" autocomplete="off" aria-controls="api-search-results" aria-autocomplete="list" aria-expanded="false">
+                        <ul class="api-search__results dropdown-menu" id="api-search-results" role="listbox"></ul>
+                    </form>
                 </div>
             </div>
         </nav>

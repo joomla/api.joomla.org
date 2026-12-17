@@ -47,6 +47,67 @@ html {
 }
 
 /*
+ * API search in the sub navigation
+ */
+
+.api-search {
+    position: relative;
+    flex: 0 1 18rem;
+    padding: .35rem 0;
+}
+
+.api-search .api-search__results {
+    right: 0;
+    left: auto;
+    width: min(32rem, 90vw);
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.api-search__results a {
+    display: block;
+    padding: .25rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    white-space: normal;
+}
+
+.api-search__results a:hover,
+.api-search__results .active > a {
+    color: #fff;
+    background: #1b63a2;
+}
+
+.api-search__name {
+    font-weight: 700;
+}
+
+.api-search__type {
+    margin-left: .5em;
+    font-size: .75rem;
+    opacity: .75;
+}
+
+.api-search__fqsen {
+    display: block;
+    overflow: hidden;
+    font-size: .75rem;
+    text-overflow: ellipsis;
+    opacity: .8;
+}
+
+.api-search__empty {
+    padding: .25rem 1rem;
+    color: var(--api-muted);
+}
+
+@media (max-width: 767.98px) {
+    .api-search {
+        flex: 1 1 100%;
+    }
+}
+
+/*
  * Page columns: navigation, content and "On this page"; both sidebars stick below the navigation
  */
 

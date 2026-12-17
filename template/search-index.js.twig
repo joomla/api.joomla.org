@@ -1,0 +1,12 @@
+{#- Search index for js/api.js: [name, FQSEN, type, URL] per element, keyed by the URL of this file -#}
+(window.apiSearchIndexes=window.apiSearchIndexes||{})[document.currentScript.src]=[
+{%- for namespace in project.indexes.namespaces|filter(n => (n.fullyQualifiedStructuralElementName ~ '') != '\\') -%}
+["{{ namespace.name|e('js') }}","{{ (namespace.fullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|e('js') }}","n","{{ link(namespace)|e('js') }}"],
+{%- endfor -%}
+{%- for element in project.indexes.elements -%}
+{%- set type = (element is class ? 'c' : (element is interface ? 'i' : (element is trait ? 't' : (element is enum ? 'e' : (element is function ? 'f' : null))))) -%}
+{%- if type -%}
+["{{ element.name|e('js') }}","{{ (element.fullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|e('js') }}","{{ type }}","{{ link(element)|e('js') }}"],
+{%- endif -%}
+{%- endfor -%}
+];
