@@ -1,0 +1,35 @@
+{% extends 'layout.html.twig' %}
+
+{#
+ # Page for a class, interface, trait or enum. The extending templates set elementType.
+ #}
+
+{% import 'base/navigation.html.twig' as navigation %}
+{% use 'base/class.sidebar.html.twig' %}
+
+{% block title %}
+    {{ parent() }} &raquo; {{ node.FullyQualifiedStructuralElementName }}
+{% endblock %}
+
+{% block content %}
+    <div class="row api-page">
+        <div class="col-lg-3 api-page__navigation">
+            {{ navigation.render(node) }}
+        </div>
+
+        <main class="col-lg-9 api-page__main">
+            {{ navigation.breadcrumb(node) }}
+            <div class="row">
+                <div class="col-xl-9">
+                    <article class="element element--page element--{{ elementType }}">
+                        {% include 'class/base.element.html.twig' with {'node': node, 'type': elementType} %}
+                    </article>
+                </div>
+                <aside class="col-xl-3 api-page__on-this-page" aria-label="On this page">
+                    <h2 class="api-nav__header">On this page</h2>
+                    {{ block('sidebar') }}
+                </aside>
+            </div>
+        </main>
+    </div>
+{% endblock %}

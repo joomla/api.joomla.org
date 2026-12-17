@@ -1,26 +1,3 @@
-{% extends 'layout.html.twig' %}
+{% extends 'base/element.html.twig' %}
 
-{% import 'base/macros.html.twig' as macros %}
-{% use 'base/class.sidebar.html.twig' %}
-
-{% block title %}
-    {{ parent() }} &raquo; {{ node.FullyQualifiedStructuralElementName }}
-{% endblock %}
-
-{% block content %}
-    <div class="row">
-        <aside class="col-lg-4 api-page__navigation">
-            {{ block('sidebar') }}
-        </aside>
-
-        <main class="col-lg-8">
-            <div class="element element--enum">
-                {% include 'class/base.element.html.twig' with {'node': node, 'type': 'enum'} %}
-            </div>
-            <ul class="breadcrumb">
-                {{ macros.buildBreadcrumb(node.namespace) }}
-                <li class="breadcrumb-item active" aria-current="page">{{ node.name }}</li>
-            </ul>
-        </main>
-    </div>
-{% endblock %}
+{% set elementType = 'enum' %}

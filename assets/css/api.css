@@ -47,11 +47,12 @@ html {
 }
 
 /*
- * Page columns: the sidebar sticks below the navigation on large screens
+ * Page columns: navigation, content and "On this page"; both sidebars stick below the navigation
  */
 
 @media (min-width: 992px) {
-    .api-page__navigation {
+    .api-page__navigation,
+    .api-page__on-this-page {
         position: sticky;
         top: calc(var(--api-sticky-top, 0px) + 1rem);
         align-self: flex-start;
@@ -61,8 +62,15 @@ html {
     }
 }
 
+@media (max-width: 1199.98px) {
+    .api-page__on-this-page {
+        display: none;
+    }
+}
+
 /* Long signatures and names scroll or wrap instead of widening the page */
-.row > * {
+.api-page > *,
+.api-page__main > .row > * {
     min-width: 0;
 }
 
@@ -77,72 +85,111 @@ html {
 }
 
 /*
- * Sidebar of the class, namespace and package pages
+ * Namespace tree; a collapsible menu below the "lg" breakpoint
  */
 
-.side-nav {
-    font-size: .8125rem;
-    word-wrap: break-word;
+.api-nav {
+    margin-bottom: 1rem;
+    font-size: .875rem;
+    line-height: 1.6;
 }
 
-.side-nav ul {
-    margin: 0;
-    padding: 0 0 0 .75rem;
+.api-nav__toggle > summary {
     list-style: none;
-    text-transform: none;
 }
 
-.side-nav > .nav-header > ul {
-    margin-bottom: .75rem;
-    padding-left: 0;
+.api-nav__toggle > summary::-webkit-details-marker {
+    display: none;
 }
 
-.side-nav .nav-header,
-.api-js .side-nav-header {
-    font-size: .75rem;
-    font-weight: 700;
-    color: var(--api-muted);
-    text-transform: uppercase;
+@media (min-width: 992px) {
+    .api-nav__toggle > summary {
+        pointer-events: none;
+    }
 }
 
-.api-js .side-nav-header {
+@media (max-width: 991.98px) {
+    .api-nav__toggle {
+        border: 1px solid var(--api-border);
+        border-radius: .375rem;
+    }
+
+    .api-nav__toggle > summary {
+        margin: 0;
+        padding: .5rem .75rem;
+        cursor: pointer;
+    }
+
+    .api-nav__toggle > summary::before {
+        display: inline-block;
+        margin-right: .5em;
+        content: "\25B8";
+        transition: transform .15s;
+    }
+
+    .api-nav__toggle[open] > summary::before {
+        transform: rotate(90deg);
+    }
+
+    .api-nav__toggle > .api-nav__tree {
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 0 .75rem .5rem;
+    }
+}
+
+.api-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.api-nav ul ul {
+    margin-left: .9em;
+    padding-left: .5em;
+    border-left: 1px solid var(--api-border);
+}
+
+.api-nav details details > summary {
     cursor: pointer;
 }
 
-.side-nav a {
+.api-nav a {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--bs-body-color);
     text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
 }
 
-.side-nav a:hover {
+.api-nav a:hover {
     text-decoration: underline;
 }
 
-.side-nav li pre {
-    margin: 0;
-    padding: 0;
-    font-size: inherit;
-    background: none;
-    border: none;
-}
-
-/* The visibility filter only works with JavaScript */
-
-.btn-group.visibility {
-    display: none;
-    margin-bottom: 1rem;
-}
-
-.api-js .btn-group.visibility {
-    display: inline-flex;
-    flex-wrap: wrap;
-}
-
-.visibility .btn,
-.type-filter .btn {
-    font-size: .6875rem;
+.api-nav a[aria-current="page"] {
     font-weight: 700;
-    text-transform: uppercase;
+    color: var(--api-link-active);
 }
+
+.api-nav li:not(:has(> details)) {
+    padding-left: 1em;
+}
+
+.api-nav__element a::before {
+    display: inline-block;
+    width: 1.3em;
+    font-size: .625rem;
+    font-weight: 700;
+    color: var(--api-muted);
+    content: "C";
+}
+
+.api-nav__element--interface a::before { content: "I"; }
+.api-nav__element--trait a::before { content: "T"; }
+.api-nav__element--enum a::before { content: "E"; }
 
 /* Report navigation */
 
@@ -156,6 +203,25 @@ html {
 }
 
 .api-report-nav a:hover {
+    text-decoration: underline;
+}
+
+/* "On this page" */
+
+.api-members {
+    font-size: .8125rem;
+    word-wrap: break-word;
+}
+
+.api-members__section {
+    margin-bottom: 1rem;
+}
+
+.api-members a {
+    text-decoration: none;
+}
+
+.api-members a:hover {
     text-decoration: underline;
 }
 
@@ -272,6 +338,35 @@ html {
 
 .element__diagram-link {
     display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/*
+ * Namespace pages and index
+ */
+
+.api-toc dt {
+    margin-top: .4rem;
+    font-weight: 400;
+}
+
+.api-toc dd {
+    margin-left: 1.5rem;
+    color: var(--api-muted);
+}
+
+.api-toc--namespaces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: .25rem 1.5rem;
+}
+
+.api-toc--namespaces dd {
+    margin-left: 0;
+    font-size: .8125rem;
+}
+
+.api-card {
     margin-bottom: 1rem;
 }
 

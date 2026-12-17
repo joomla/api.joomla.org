@@ -1,60 +1,56 @@
 {% extends 'layout.html.twig' %}
 
 {% import 'base/macros.html.twig' as macros %}
+{% import 'base/navigation.html.twig' as navigation %}
 
 {% block content %}
-        <div class="row">
-            <div class="col-lg-7">
-                {% if project.namespace|length > 0 or not project.indexes.packages %}
-                    <div class="card card-body mb-3">
-                        <ul class="list-unstyled mb-0">
-                            <li class="nav-header">Namespaces</li>
-                            {% block listRootNamespaces %}
-                            {% for namespace in project.namespace.children %}
-                                <li><a href="{{ path(namespace|route('url')) }}">{{ namespace.name }}</a></li>
-                            {% endfor %}
-                            {% endblock %}
-                        </ul>
-                    </div>
-                {% endif %}
+    {# With a single root namespace (Joomla) its children are the interesting entry points #}
+    {% set roots = project.namespace.children %}
+    {% if roots|length == 1 %}
+        {% for root in roots %}{% set roots = root.children %}{% endfor %}
+    {% endif %}
 
-                {% if project.package|length %}
-                    <div class="card card-body mb-3">
-                        <ul class="list-unstyled mb-0">
-                            <li class="nav-header">Packages</li>
-                            {% block listRootPackages %}
-                            {% for package in project.package.children %}
-                            <li><a href="{{ path(package|route('url')) }}">{{ package.name }}</a></li>
-                            {% endfor %}
-                            {% endblock %}
-                        </ul>
-                    </div>
-                {% endif %}
-
-            </div>
-            <div class="col-lg-5">
-                <div class="card card-body mb-3">
-                    <ul class="list-unstyled mb-0">
-                        <li class="nav-header">Charts</li>
-                        {% block listCharts %}
-                        <li>
-                            <a href="{{ path('graph_class.html') }}">
-                                Class inheritance diagram
-                            </a>
-                        </li>
-                        {% endblock %}
-                    </ul>
-                </div>
-                <div class="card card-body mb-3">
-                    <ul class="list-unstyled mb-0">
-                        <li class="nav-header">Reports</li>
-                        {% block listReports %}
-                        <li><a href="{{ path('deprecated.html') }}">Deprecated {{ macros.renderDeprecatedCounter(project.indexes.elements) }}</a></li>
-                        <li><a href="{{ path('errors.html') }}">Errors {{ macros.renderErrorCounter(project.files) }}</a></li>
-                        <li><a href="{{ path('markers.html') }}">Markers {{ macros.renderMarkerCounter(project.files) }}</a></li>
-                        {% endblock %}
-                    </ul>
-                </div>
-            </div>
+    <div class="row api-page">
+        <div class="col-lg-3 api-page__navigation">
+            {{ navigation.render(null) }}
         </div>
+
+        <main class="col-lg-9 api-page__main">
+            <h1 class="element__header">{{ project.name }}</h1>
+
+            <div class="row">
+                <div class="col-xl-8">
+                    <h2 class="namespace__header">Namespaces</h2>
+                    <dl class="api-toc api-toc--namespaces">
+                        {% for namespace in roots|sort_asc %}
+                            {% set count = namespace.classes|length + namespace.interfaces|length + namespace.traits|length + namespace.enums|length %}
+                            <div>
+                            <dt><a href="{{ link(namespace) }}">{{ namespace.FullyQualifiedStructuralElementName|trim('\\', 'left') }}</a></dt>
+                            <dd>
+                                {%- if count > 0 %}{{ count }} {{ count == 1 ? 'element' : 'elements' }}{% endif -%}
+                                {%- if namespace.children|length > 0 %}{{ count > 0 ? ', ' }}{{ namespace.children|length }} {{ namespace.children|length == 1 ? 'namespace' : 'namespaces' }}{% endif -%}
+                            </dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+                <div class="col-xl-4">
+                    <div class="card api-card">
+                        <div class="card-body">
+                            <h2 class="api-nav__header">Charts</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="{{ path('graph_class.html') }}">Class hierarchy diagram</a></li>
+                            </ul>
+                            <h2 class="api-nav__header">Reports</h2>
+                            <ul class="list-unstyled mb-0">
+                                <li><a href="{{ path('deprecated.html') }}">Deprecated</a> {{ macros.renderDeprecatedCounter(project.indexes.elements) }}</li>
+                                <li><a href="{{ path('errors.html') }}">Errors</a> {{ macros.renderErrorCounter(project.files) }}</li>
+                                <li><a href="{{ path('markers.html') }}">Markers</a> {{ macros.renderMarkerCounter(project.files) }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
 {% endblock %}

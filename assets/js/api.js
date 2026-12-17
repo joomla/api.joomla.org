@@ -8,7 +8,6 @@
 (function (window, document) {
     'use strict';
 
-    var VISIBILITIES = ['public', 'protected', 'private'];
 
     document.documentElement.classList.add('api-js');
 
@@ -77,29 +76,6 @@
         return !button || button.classList.contains('active');
     }
 
-    function applyVisibilityFilter() {
-        var group = document.querySelector('.btn-group.visibility');
-
-        if (!group) {
-            return;
-        }
-
-        var showInherited = isPressed(group, 'inherited');
-        var selector = VISIBILITIES.map(function (name) {
-            return '.node--visibility-' + name + ', .side-nav li.' + name;
-        }).join(', ') + ', .node--inherited, .side-nav li.inherited';
-
-        each(selector, function (element) {
-            var classes = element.classList;
-            var visibility = VISIBILITIES.filter(function (name) {
-                return classes.contains('node--visibility-' + name) || classes.contains(name);
-            })[0];
-            var inherited = classes.contains('node--inherited') || classes.contains('inherited');
-
-            setDisplayed(element, (!visibility || isPressed(group, visibility)) && (!inherited || showInherited));
-        });
-    }
-
     function applyTypeFilter() {
         var group = document.querySelector('.btn-group.type-filter');
 
@@ -121,32 +97,7 @@
 
         button.classList.toggle('active', pressed);
         button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-        applyVisibilityFilter();
         applyTypeFilter();
-    }
-
-    /*
-     * Sidebar headers: clicking the text of a header collapses the list below it.
-     */
-    function initSidebarHeaders() {
-        each('ul.side-nav li.nav-header', function (header) {
-            Array.prototype.slice.call(header.childNodes).forEach(function (node) {
-                if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim()) {
-                    return;
-                }
-
-                var label = document.createElement('span');
-                label.className = 'side-nav-header';
-                header.insertBefore(label, node);
-                label.appendChild(node);
-            });
-        });
-    }
-
-    function toggleSidebarSection(label) {
-        each(':scope > ul', function (list) {
-            setDisplayed(list, list.style.display === 'none');
-        }, label.parentNode);
     }
 
     /*
@@ -174,6 +125,25 @@
 
         update();
         window.addEventListener('resize', update);
+    }
+
+    /*
+     * Namespace tree: scroll the current entry into view.
+     */
+    function initNavigation() {
+        var toggle = document.querySelector('.api-nav__toggle');
+
+        // The namespace tree is a collapsible menu on small screens
+        if (toggle && !window.matchMedia('(min-width: 992px)').matches) {
+            toggle.open = false;
+        }
+
+        var tree = document.querySelector('.api-nav');
+        var current = tree && tree.querySelector('[aria-current="page"]');
+
+        if (current) {
+            tree.scrollTop = current.offsetTop - tree.clientHeight / 3;
+        }
     }
 
     /*
@@ -453,14 +423,6 @@
             return;
         }
 
-        var sidebarLabel = target.closest('.side-nav-header');
-
-        if (sidebarLabel) {
-            toggleSidebarSection(sidebarLabel);
-
-            return;
-        }
-
         // Links inside a member card navigate; they don't open or close it
         var collapse = !target.closest('a') && target.closest('[data-bs-toggle="collapse"]');
 
@@ -485,10 +447,9 @@
     });
 
     function init() {
-        initSidebarHeaders();
-        applyVisibilityFilter();
         applyTypeFilter();
         initStickyNavigation();
+        initNavigation();
         highlightCode();
         initClassGraph();
     }
