@@ -22,7 +22,7 @@
     {% set count = 0 %}
     {% for element in elements %}
         {% if element.deprecated %}
-            {% set count = count + element.tags.deprecated.count %}
+            {% set count = count + element.deprecations|length %}
         {% endif %}
     {% endfor %}
     <span class="label label-info">{{ count }}</span>
@@ -52,7 +52,7 @@
             {% if type in ['function', 'constant'] %}
                 {% include 'class/details.method.html.twig' with {'method': element} %}
             {% elseif element.description %}
-                {{ element.description }}
+                {{ element.description|description|markdown|raw }}
             {% endif %}
         </div>
         {% if path(element) and type not in ['function', 'constant'] %}<a href="{{ path(element|route('url')) }}" class="element__details">« More »</a>{% endif %}

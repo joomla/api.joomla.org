@@ -24,20 +24,21 @@
 
 {% include 'class/attributes.html.twig' with {'node': node} %}
 
-{% if node.final or node.abstract or (node.tags.deprecated is defined) or node.description %}
+{% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated or node.description %}
     <div class="element__description">
-        {% if node.final or node.abstract or (node.tags.deprecated is defined) %}
+        {% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated %}
             <div class="pull-right">
                 {% if node.final %}<span class="label">final</span>{% endif %}
                 {% if node.abstract %}<span class="label">abstract</span>{% endif %}
-                {% if node.tags.deprecated is defined %}<span class="label label-important">deprecated</span>{% endif %}
+                {% if node is class and node.readOnly %}<span class="label">readonly</span>{% endif %}
+                {% if node.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
             </div>
         {% endif %}
-        {% if node.description %}{{ node.description|markdown|raw }}{% endif %}
+        {% if node.description %}{{ node.description|description|markdown|raw }}{% endif %}
     </div>
 {% endif %}
 
-{% if node.tags|length %}
+{% if node.tags|length or node.deprecated %}
     <table class="table table-condensed">
         {% for tagList in node.tags %}
             {% if tagList|length %}
@@ -57,7 +58,7 @@
                                     {% if tag.name == 'since' %}
                                         {{ tag.version|markdown|raw }}
                                     {% elseif tag.name == 'deprecated' %}
-                                        {{ (tag.version ~ ' ' ~ tag.description)|markdown|raw }}
+                                        {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
                                     {% elseif tag.name == 'see' %}
                                         {% if tag.reference|slice(0, 4) == 'http' %}
                                             {{ tag.reference|markdown|raw }}
@@ -66,9 +67,9 @@
                                         {% endif %}
                                     {% elseif tag.name == 'throws' %}
                                         {% set tTypes = tag.type|route|join('|')|raw %}
-                                        {{ ('<code>' ~ tTypes ~ '</code>' ~ tag.description)|markdown|raw }}
+                                        {{ ('<code>' ~ tTypes ~ '</code>' ~ (tag.description|description))|markdown|raw }}
                                     {% else %}
-                                        {{ tag.description|markdown|raw }}
+                                        {{ tag.description|description|markdown|raw }}
                                     {% endif %}
                                 {% endfor %}
                             </td>
@@ -77,6 +78,7 @@
                 {% endif %}
             {% endif %}
         {% endfor %}
+        {% include 'class/deprecations.html.twig' with {'node': node} %}
     </table>
 {% endif %}
 
