@@ -28,55 +28,107 @@ class RoboFile extends Tasks
 		$this->generatePhpdocu($io, $opts);
 	}
 
+	/**
+	 * Checks out the framework packages of a major version (--fw) at their newest release.
+	 *
+	 * A package belongs to a version when packages.yml lists the version under "versions". Missing
+	 * repositories are cloned into repos/<package>. The source folders are written to
+	 * repos/framework-sources.txt (one folder per line) for phpDocumentor.
+	 */
 	public function reposCheckout(ConsoleIO $io, $opts = ['fw' => '2'])
 	{
-		$this->say('Checking out correct version of the framework repos');
+		$version = (int) $opts['fw'];
+
+		$this->say('Checking out the Joomla Framework ' . $version . '.x packages');
 
 		if (!$this->config)
 		{
 			$this->config = \Symfony\Component\Yaml\Yaml::parseFile(__DIR__ . '/packages.yml');
 		}
 
-		$taglessDirectories = [
-			'datetime',
-			'mediawiki-api',
-			'renderer',
-			'symfony-event-dispatcher-bridge'
-		];
+		$sources = [];
 
 		foreach ($this->config['packages'] as $name => $package)
 		{
-			if (is_null($package) || (is_array($package) && !(isset($package['deprecated']) || isset($package['abandoned']))))
+			$package = $package ?: [];
+
+			if (!in_array($version, $package['versions'] ?? [], true))
 			{
-				$repo = $name;
+				continue;
+			}
 
-				if (isset($package['repo']))
+			$repo = $package['repo'] ?? $name;
+			$dir  = __DIR__ . '/repos/' . $name;
+
+			if (!is_dir($dir))
+			{
+				$this->say('Cloning ' . $repo);
+				exec('git clone --quiet https://github.com/joomla-framework/' . $repo . '.git ' . escapeshellarg($dir), $output, $result);
+
+				if ($result !== 0)
 				{
-					$repo = $package['repo'];
+					throw new \RuntimeException('Could not clone ' . $repo);
 				}
+			}
+			else
+			{
+				exec('git -C ' . escapeshellarg($dir) . ' fetch --quiet --tags origin');
+			}
 
-				$this->say('Repository: ' . $name . ' (' . $repo . ')');
+			$tag = $this->newestRelease($dir, $version);
 
-				if (!is_dir(__DIR__ . '/repos/' . $name))
-				{
-					$this->say('Clone repo');
-					system('git clone https://github.com/joomla-framework/' . $repo . '.git ./repos/' . $name);
-				}
+			if ($tag === null)
+			{
+				throw new \RuntimeException('packages.yml lists version ' . $version . ' for ' . $name . ', but it has no ' . $version . '.x release');
+			}
 
-				chdir(__DIR__ . '/repos/' . $name);
-				$tag = system('git tag -l --sort=creatordate "' . $opts['fw'] . '.*"');
-				system("git checkout tags/$tag");
+			exec('git -C ' . escapeshellarg($dir) . ' checkout --quiet --force ' . escapeshellarg('tags/' . $tag), $output, $result);
 
-				chdir(__DIR__ . '/');
+			if ($result !== 0)
+			{
+				throw new \RuntimeException('Could not check out ' . $tag . ' of ' . $name);
+			}
+
+			$this->say($name . ': ' . $tag);
+
+			$sources[] = 'repos/' . $name . '/src';
+		}
+
+		file_put_contents(__DIR__ . '/repos/framework-sources.txt', implode("\n", $sources));
+
+		$this->say('Repos have been checked out.');
+	}
+
+	/**
+	 * The newest release (x.y.z tag, no pre-release) of a major version, by tag creation date.
+	 */
+	private function newestRelease(string $dir, int $version): ?string
+	{
+		exec('git -C ' . escapeshellarg($dir) . ' for-each-ref --sort=-creatordate --format=%(refname:short) refs/tags', $tags);
+
+		foreach ($tags as $tag)
+		{
+			if (preg_match('/^v?' . $version . '\.\d+\.\d+$/', $tag))
+			{
+				return $tag;
 			}
 		}
 
-		$this->say('Repos have been checked out.');
+		return null;
 	}
 
 	public function generatePhpdocu(ConsoleIO $io, $opts = ['fw' => '2'])
 	{
 		$this->say('Generate API documentation using phpDocumentor for Joomla Framework ' . $opts['fw'] . '.x packages');
-		$this->_exec('php phpDocumentor.phar -d ./repos/*/src -t ./build/api-docs/v' . $opts['fw'] . '/ --template ./template/ --title "Joomla! Framework ' . $opts['fw'] . '.x API" -i ./repos/string/src/phputf8');
+
+		$sources = file(__DIR__ . '/repos/framework-sources.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+		$command = 'php phpDocumentor.phar';
+
+		foreach ($sources as $source)
+		{
+			$command .= ' -d ./' . $source;
+		}
+
+		$this->_exec($command . ' -t ./build/framework-' . $opts['fw'] . '/ --template ./template/ --title "Joomla! Framework ' . $opts['fw'] . '.x API" -i ./repos/string/src/phputf8 --defaultpackagename "Joomla Framework"');
 	}
 }

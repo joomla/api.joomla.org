@@ -1,79 +1,129 @@
+# The packages of the Joomla! Framework.
+#
+# repo:     the repository at github.com/joomla-framework, if it differs from the package name
+# versions: the major framework versions the package was released for (it has a <version>.x.y tag);
+#           RoboFile.php documents the package for each of these versions, also when it is deprecated
 packages:
-    application: ~
-    archive: ~
-    authentication: ~
+    application:
+        versions: [1, 2, 3, 4]
+    archive:
+        versions: [1, 2, 3, 4]
+    authentication:
+        versions: [1, 2, 3, 4]
     cache:
+        versions: [1]
         deprecated: true
     compat:
+        versions: [1]
         deprecated: true
-    console: ~
-    controller: ~
-    crypt: ~
-    data: ~
-    database: ~
+    console:
+        versions: [2, 3, 4]
+    controller:
+        versions: [1, 2, 3, 4]
+    crypt:
+        versions: [1, 2, 3, 4]
+    data:
+        versions: [1, 2, 3, 4]
+    database:
+        versions: [1, 2, 3, 4]
     date:
+        versions: [1]
         deprecated: true
     datetime:
-        abandoned: true
         display: DateTime
+        versions: [2]
+        abandoned: true
     di:
         display: DI
-    event: ~
+        versions: [1, 2, 3, 4]
+    event:
+        versions: [1, 2, 3, 4]
     facebook:
         repo: facebook-api
+        versions: [1]
         deprecated: true
-    filesystem: ~
-    filter: ~
+    filesystem:
+        versions: [1, 2, 3, 4]
+    filter:
+        versions: [1, 2, 3, 4]
     form:
+        versions: [1]
         abandoned: true
     github:
-        display: GitHub
         repo: github-api
+        display: GitHub
+        versions: [1, 2, 3, 4]
     google:
         repo: google-api
+        versions: [1]
         deprecated: true
     http:
         display: HTTP
+        versions: [1, 2, 3, 4]
     image:
+        versions: [1]
         deprecated: true
-    input: ~
-    keychain: ~
-    language: ~
+    input:
+        versions: [1, 2, 3, 4]
+    keychain:
+        versions: [1, 2, 3, 4]
+    language:
+        versions: [1, 2, 3, 4]
     ldap:
         display: LDAP
+        versions: [1, 2]
         deprecated: true
     linkedin:
-        display: LinkedIn
         repo: linkedin-api
+        display: LinkedIn
+        versions: [1]
         deprecated: true
     log:
+        versions: [1]
         deprecated: true
     mediawiki:
-        display: MediaWiki
         repo: mediawiki-api
+        display: MediaWiki
+        versions: [1, 2, 3, 4]
         stable: false
-    model: ~
+    model:
+        versions: [1, 2, 3, 4]
     oauth1:
         display: OAuth1
+        versions: [1, 2, 3, 4]
     oauth2:
         display: OAuth2
+        versions: [1, 2, 3, 4]
     openstreetmap:
-        display: OpenStreetMap
         repo: openstreetmap-api
+        display: OpenStreetMap
+        versions: [1]
         deprecated: true
-    preload: ~
-    profiler: ~
-    registry: ~
+    preload:
+        versions: [2, 3, 4]
+    profiler:
+        versions: [1, 2, 3, 4]
+    registry:
+        versions: [1, 2, 3, 4]
     renderer:
+        versions: [2, 3]
         stable: false
-    router: ~
-    session: ~
-    string: ~
-    test: ~
+    router:
+        versions: [1, 2, 3, 4]
+    session:
+        versions: [1, 2, 3, 4]
+    string:
+        versions: [1, 2, 3, 4]
+    test:
+        versions: [1, 2, 3, 4]
     twitter:
         repo: twitter-api
+        versions: [1]
         deprecated: true
     uri:
         display: URI
-    utilities: ~
-    view: ~
+        versions: [1, 2, 3, 4]
+    utilities:
+        versions: [1, 2, 3, 4]
+    view:
+        versions: [1, 2, 3, 4]

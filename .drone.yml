@@ -88,7 +88,8 @@ steps:
     commands:
       - |
         if [ "$JTYPE" = "framework" ]; then 
-        phpdoc -d "./repos/*/src" -t "./build/framework-$JVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! Framework $JVERSION.x API" -i "./repos/string/src/phputf8" --defaultpackagename "Joomla Framework"
+        SOURCES=$(sed 's|^|-d ./|' repos/framework-sources.txt)
+        phpdoc $SOURCES -t "./build/framework-$JVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! Framework $JVERSION.x API" -i "./repos/string/src/phputf8" --defaultpackagename "Joomla Framework"
         fi
       - |
         if [ "$JTYPE" = "cms" ]; then
