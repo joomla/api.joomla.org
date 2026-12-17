@@ -222,6 +222,29 @@ h1, h2, h3, h4, h5, h6 {
     min-height: 300px;
 }
 
+.class-graph__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5em;
+    margin-bottom: 1em;
+}
+
+.class-graph__search {
+    margin: 0;
+}
+
+.class-graph__message {
+    margin-left: .5em;
+    color: #b94a48;
+}
+
+.element__diagram-link {
+    display: inline-block;
+    margin-bottom: 1em;
+}
+
 .api-js .element--clickable:hover,
 .api-js .node--clickable:hover {
     background-color: #f8fdf6;

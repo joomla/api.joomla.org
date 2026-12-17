@@ -181,7 +181,8 @@
     }
 
     /*
-     * Class hierarchy diagram: pan and zoom the generated SVG with svg-pan-zoom.
+     * Class hierarchy diagram: pan and zoom the generated SVG with svg-pan-zoom, find elements by name
+     * and focus the element named in the URL fragment (graph_class.html#Joomla%5CCMS%5CTable%5CTable).
      */
     function initClassGraph() {
         var graph = document.getElementById('class-graph');
@@ -190,8 +191,17 @@
             return;
         }
 
+        var FOCUS_ZOOM = 1.5;
+        var HIGHLIGHT_COLOR = '#e67e22';
+        var form = document.getElementById('class-graph-search');
+        var query = document.getElementById('class-graph-query');
+        var message = document.getElementById('class-graph-message');
+        var panZoom = null;
+        var nodes = [];
+        var highlighted = null;
+
         function fitHeight() {
-            graph.style.height = Math.max(300, window.innerHeight - 260) + 'px';
+            graph.style.height = Math.max(300, window.innerHeight - 300) + 'px';
         }
 
         function isLoaded() {
@@ -200,22 +210,207 @@
             return svg && svg.nodeName.toLowerCase() === 'svg';
         }
 
+        function nameOf(node) {
+            return node.id.replace(/^\\/, '');
+        }
+
+        function setRealZoom(realZoom) {
+            panZoom.zoom(panZoom.getZoom() * realZoom / panZoom.getSizes().realZoom);
+        }
+
+        function showActualSize() {
+            setRealZoom(1);
+            panZoom.pan({x: 0, y: 0});
+        }
+
+        function highlight(node) {
+            if (highlighted) {
+                highlighted.shape.setAttribute('stroke', highlighted.stroke);
+                highlighted.shape.setAttribute('stroke-width', highlighted.strokeWidth);
+            }
+
+            var shape = node.querySelector('polygon, path, ellipse');
+
+            if (!shape) {
+                highlighted = null;
+
+                return;
+            }
+
+            highlighted = {
+                shape: shape,
+                stroke: shape.getAttribute('stroke') || '',
+                strokeWidth: shape.getAttribute('stroke-width') || '1'
+            };
+            shape.setAttribute('stroke', HIGHLIGHT_COLOR);
+            shape.setAttribute('stroke-width', '4');
+        }
+
+        // Zoom in on a node and move it to the centre of the viewer. The position is computed in the
+        // coordinates of svg-pan-zoom's viewport group, so it does not depend on the current pan/zoom,
+        // which svg-pan-zoom only applies to the DOM on the next animation frame.
+        function focusNode(node) {
+            var svg = graph.contentDocument.documentElement;
+            var viewport = svg.querySelector('.svg-pan-zoom_viewport');
+            var box = node.getBBox();
+            var center = svg.createSVGPoint();
+
+            center.x = box.x + box.width / 2;
+            center.y = box.y + box.height / 2;
+            center = center.matrixTransform(viewport.getCTM().inverse().multiply(node.getCTM()));
+
+            var sizes = panZoom.getSizes();
+
+            setRealZoom(FOCUS_ZOOM);
+            panZoom.pan({x: sizes.width / 2 - center.x * FOCUS_ZOOM, y: sizes.height / 2 - center.y * FOCUS_ZOOM});
+            highlight(node);
+        }
+
+        // Exact FQCN first, then the short name, then any element containing the text
+        function findNode(text) {
+            var needle = text.trim().replace(/^\\/, '').toLowerCase();
+
+            if (!needle) {
+                return null;
+            }
+
+            var matchers = [
+                function (name) { return name.toLowerCase() === needle; },
+                function (name) { return name.toLowerCase().split('\\').pop() === needle; },
+                function (name) { return name.toLowerCase().indexOf(needle) !== -1; }
+            ];
+
+            for (var i = 0; i < matchers.length; i++) {
+                for (var j = 0; j < nodes.length; j++) {
+                    if (matchers[i](nameOf(nodes[j]))) {
+                        return nodes[j];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function showElement(text) {
+            var node = findNode(text);
+
+            if (message) {
+                message.textContent = node ? '' : 'No class, interface, trait or enum matches "' + text + '".';
+            }
+
+            if (node) {
+                focusNode(node);
+            }
+
+            return node;
+        }
+
+        function showFromHash() {
+            var name;
+
+            try {
+                name = decodeURIComponent(window.location.hash.slice(1));
+            } catch (e) {
+                return false;
+            }
+
+            if (!name) {
+                return false;
+            }
+
+            if (query) {
+                query.value = name;
+            }
+
+            return !!showElement(name);
+        }
+
+        // Dragging the diagram must not open the class a drag happens to start or end on
+        function preventClickAfterDrag(svgDocument) {
+            var start = null;
+
+            svgDocument.addEventListener('mousedown', function (event) {
+                start = {x: event.clientX, y: event.clientY};
+            }, true);
+            svgDocument.addEventListener('click', function (event) {
+                if (start && Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y) > 4) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+        }
+
         function start() {
-            var panZoom = window.svgPanZoom(graph, {
-                controlIconsEnabled: true,
+            var svgDocument = graph.contentDocument;
+
+            panZoom = window.svgPanZoom(graph, {
+                controlIconsEnabled: false,
                 fit: true,
                 center: true,
                 minZoom: 0.1,
-                maxZoom: 50
+                maxZoom: 100
             });
+            nodes = Array.prototype.slice.call(svgDocument.querySelectorAll('g.node[id]'));
+            preventClickAfterDrag(svgDocument);
 
+            var list = document.getElementById('class-graph-elements');
+
+            if (list) {
+                list.innerHTML = '';
+                nodes.map(nameOf).sort().forEach(function (name) {
+                    var option = document.createElement('option');
+
+                    option.value = name;
+                    list.appendChild(option);
+                });
+            }
+
+            if (!showFromHash()) {
+                showActualSize();
+            }
+
+            window.addEventListener('hashchange', showFromHash);
             window.addEventListener('resize', function () {
                 fitHeight();
                 panZoom.resize();
-                panZoom.fit();
-                panZoom.center();
             });
         }
+
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                var node = panZoom && showElement(query.value);
+
+                if (node) {
+                    history.replaceState(null, '', '#' + encodeURIComponent(nameOf(node)));
+                }
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-graph-action]');
+
+            if (!button || !panZoom) {
+                return;
+            }
+
+            switch (button.getAttribute('data-graph-action')) {
+                case 'zoom-in':
+                    panZoom.zoomIn();
+                    break;
+                case 'zoom-out':
+                    panZoom.zoomOut();
+                    break;
+                case 'actual-size':
+                    showActualSize();
+                    break;
+                case 'fit':
+                    panZoom.fit();
+                    panZoom.center();
+                    break;
+            }
+        });
 
         fitHeight();
 
