@@ -180,6 +180,52 @@
         }
     }
 
+    /*
+     * Class hierarchy diagram: pan and zoom the generated SVG with svg-pan-zoom.
+     */
+    function initClassGraph() {
+        var graph = document.getElementById('class-graph');
+
+        if (!graph || !window.svgPanZoom) {
+            return;
+        }
+
+        function fitHeight() {
+            graph.style.height = Math.max(300, window.innerHeight - 260) + 'px';
+        }
+
+        function isLoaded() {
+            var svg = graph.contentDocument && graph.contentDocument.documentElement;
+
+            return svg && svg.nodeName.toLowerCase() === 'svg';
+        }
+
+        function start() {
+            var panZoom = window.svgPanZoom(graph, {
+                controlIconsEnabled: true,
+                fit: true,
+                center: true,
+                minZoom: 0.1,
+                maxZoom: 50
+            });
+
+            window.addEventListener('resize', function () {
+                fitHeight();
+                panZoom.resize();
+                panZoom.fit();
+                panZoom.center();
+            });
+        }
+
+        fitHeight();
+
+        if (isLoaded()) {
+            start();
+        } else {
+            graph.addEventListener('load', start);
+        }
+    }
+
     document.addEventListener('click', function (event) {
         var target = event.target;
         var toggle = target.closest('[data-toggle="dropdown"]');
@@ -241,6 +287,7 @@
         applyTypeFilter();
         initAffix();
         highlightCode();
+        initClassGraph();
     }
 
     if (document.readyState === 'loading') {

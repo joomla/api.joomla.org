@@ -216,6 +216,12 @@ h1, h2, h3, h4, h5, h6 {
     cursor: pointer;
 }
 
+.class-graph {
+    display: block;
+    width: 100%;
+    min-height: 300px;
+}
+
 .api-js .element--clickable:hover,
 .api-js .node--clickable:hover {
     background-color: #f8fdf6;

@@ -2,10 +2,10 @@
 
 {% block sidebar_buttons %}
     <div class="btn-group visibility" data-toggle="buttons-checkbox">
-        <button class="btn public active" title="Show public elements">Public</button>
-        <button class="btn protected" title="Show protected elements">Protected</button>
-        <button class="btn private" title="Show private elements">Private</button>
-        <button class="btn inherited active" title="Show inherited elements">Inherited</button>
+        <button class="btn public active" aria-pressed="true" title="Show public elements">Public</button>
+        <button class="btn protected" aria-pressed="false" title="Show protected elements">Protected</button>
+        <button class="btn private" aria-pressed="false" title="Show private elements">Private</button>
+        <button class="btn inherited active" aria-pressed="true" title="Show inherited elements">Inherited</button>
     </div>
 {% endblock %}
 
