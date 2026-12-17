@@ -15,7 +15,7 @@
                 {% for element in project.indexes.elements %}
                     {% if element.deprecated %}
                         {% if element.file.path != previousPath %}
-                            <li><a href="#{{ element.file.path }}"><i class="icon-file"></i> {{ element.file.path }}</a></li>
+                            <li><a href="{{ path('deprecated.html') }}#{{ element.file.path }}"><i class="icon-file"></i> {{ element.file.path }}</a></li>
                         {% endif %}
                         {% set errorCount = errorCount + element.tags.deprecated.count %}
                         {% if fileCounts[element.file.path] is not defined %}
