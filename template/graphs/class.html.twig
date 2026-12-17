@@ -2,28 +2,28 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script src="https://api.joomla.org/js/svg-pan-zoom.min.js"></script>
+    <script src="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/js/svg-pan-zoom.min.js"></script>
 {% endblock %}
 
 {% block content %}
-    <div class="row-fluid">
-        <main class="span12">
+    <div class="row">
+        <main class="col-12">
             <div class="class-graph__toolbar">
-                <form class="form-inline class-graph__search" id="class-graph-search" role="search">
+                <form class="class-graph__search d-flex flex-wrap align-items-center gap-2" id="class-graph-search" role="search">
                     <label for="class-graph-query">Find</label>
-                    <input type="search" id="class-graph-query" class="input-xlarge" list="class-graph-elements" placeholder="Class, interface, trait or enum" autocomplete="off">
+                    <input type="search" id="class-graph-query" class="form-control w-auto" list="class-graph-elements" placeholder="Class, interface, trait or enum" autocomplete="off">
                     <datalist id="class-graph-elements"></datalist>
-                    <button type="submit" class="btn">Show</button>
+                    <button type="submit" class="btn btn-primary">Show</button>
                     <span class="class-graph__message" id="class-graph-message" aria-live="polite"></span>
                 </form>
-                <div class="btn-group class-graph__controls">
-                    <button type="button" class="btn" data-graph-action="zoom-in" title="Zoom in">+</button>
-                    <button type="button" class="btn" data-graph-action="zoom-out" title="Zoom out">&minus;</button>
-                    <button type="button" class="btn" data-graph-action="actual-size" title="Show at 100%, starting top left">100%</button>
-                    <button type="button" class="btn" data-graph-action="fit" title="Show the whole diagram">Fit</button>
+                <div class="btn-group class-graph__controls" role="group" aria-label="Zoom">
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-in" title="Zoom in">+</button>
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-out" title="Zoom out">&minus;</button>
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="actual-size" title="Show at 100%, starting top left">100%</button>
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="fit" title="Show the whole diagram">Fit</button>
                 </div>
             </div>
-            <div class="well wrapper">
+            <div class="card card-body">
                 <object id="class-graph" class="class-graph" type="image/svg+xml" data="{{ path('classes.svg') }}" width="100%">
                     <a href="{{ path('classes.svg') }}">Class hierarchy diagram</a>
                 </object>

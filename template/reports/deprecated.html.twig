@@ -5,17 +5,17 @@
 {% endblock %}
 
 {% block content %}
-    <div class="row-fluid">
+    <div class="row api-page">
 
-        <aside class="span5">
-            <ul class="side-nav nav nav-list">
-                <li class="nav-header">Navigation</li>
+        <aside class="col-lg-4 api-page__navigation">
+            <ul class="list-unstyled api-report-nav">
+                <li class="api-nav__header">Navigation</li>
                 {% set errorCount = 0 %}
                 {% set fileCounts = [] %}
                 {% for element in project.indexes.elements %}
                     {% if element.deprecated %}
                         {% if element.file.path != previousPath %}
-                            <li><a href="{{ path('deprecated.html') }}#{{ element.file.path }}"><i class="icon-file"></i> {{ element.file.path }}</a></li>
+                            <li><a href="{{ path('deprecated.html') }}#{{ element.file.path }}">{{ element.file.path }}</a></li>
                         {% endif %}
                         {% set errorCount = errorCount + element.deprecations|length %}
                         {% if fileCounts[element.file.path] is not defined %}
@@ -28,7 +28,7 @@
             </ul>
         </aside>
 
-        <main class="span7">
+        <main class="col-lg-8">
             <h1>Deprecated Elements</h1>
 
             {% if errorCount <= 0 %}
@@ -44,9 +44,9 @@
                             {% endif %}
                             <div class="deprecations__file">
                                 <h2 class="deprecations__file--header" id="{{ element.file.path }}">
-                                    {{ element.file.path }} <span class="pull-right badge badge-info">{{ fileCounts[element.file.path] }}</span>
+                                    {{ element.file.path }} <span class="float-end badge rounded-pill text-bg-secondary">{{ fileCounts[element.file.path] }}</span>
                                 </h2>
-                                <table class="table table-bordered table-condensed">
+                                <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr>
                                             <th scope="col">Element</th>
@@ -70,11 +70,6 @@
                             </table>
                         </div>
             {% endif %}
-
-            <ul class="breadcrumb">
-                <li><a href="{% if path('/') == '' %}?{% else %}{{ path('/') }}{% endif %}"><i class="icon-flag"></i></a> <span class="divider">/</span></li>
-                <li class="active">Deprecated Elements</li>
-            </ul>
         </main>
     </div>
 {% endblock %}

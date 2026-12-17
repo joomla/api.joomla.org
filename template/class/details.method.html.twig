@@ -8,7 +8,7 @@
     {% endif %}
 
     {% if method.tags|length > 0 or method.deprecated %}
-        <table class="table table-condensed">
+        <table class="table table-sm">
             <tbody>
                 {% for tagList in method.tags %}
                     {% if tagList|length %}

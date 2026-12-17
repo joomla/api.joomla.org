@@ -3,7 +3,7 @@
     {% for file in files %}
         {% set count = count + file.markers|length %}
     {% endfor %}
-    <span class="label label-info">{{ count }}</span>
+    <span class="badge text-bg-info">{{ count }}</span>
 {% endmacro %}
 
 {% macro renderErrorCounter(files) %}
@@ -15,7 +15,7 @@
             {% endif %}
         {% endfor %}
     {% endfor %}
-    <span class="label label-info">{{ count }}</span>
+    <span class="badge text-bg-info">{{ count }}</span>
 {% endmacro %}
 
 {% macro renderDeprecatedCounter(elements) %}
@@ -25,7 +25,7 @@
             {% set count = count + element.deprecations|length %}
         {% endif %}
     {% endfor %}
-    <span class="label label-info">{{ count }}</span>
+    <span class="badge text-bg-info">{{ count }}</span>
 {% endmacro %}
 
 {% macro buildBreadcrumb(element) %}
@@ -37,11 +37,11 @@
         {{ self.buildBreadcrumb(element.parent) }}
     {% endif %}
 
-    <li class="active"><span class="divider">\</span> {{ element.name }}</li>
+    <li class="breadcrumb-item">{{ element.name }}</li>
 {% endmacro %}
 
 {% macro elementSummary(element, type) %}
-    <div class="element element--clickable element--{{ type }} element--visibility-{{ type not in ['function', 'constant'] ? element.visibility : 'public' }}" id="{{ type }}_{{ element.name }}"{% if type in ['function', 'constant'] %} data-toggle="collapse" data-target="#{{ type }}_{{ element.name }} .collapse"{% endif %}>
+    <div class="element element--clickable element--{{ type }} element--visibility-{{ type not in ['function', 'constant'] ? element.visibility : 'public' }}" id="{{ type }}_{{ element.name }}"{% if type in ['function', 'constant'] %} data-bs-toggle="collapse" data-bs-target="#{{ type }}_{{ element.name }} .collapse"{% endif %}>
         <div>
             <h3 class="element__header">{{ element.name }}</h3>
         </div>

@@ -1,6 +1,6 @@
 {% import 'base/macros.html.twig' as macros %}
 
-<div class="element__node node--clickable node--case node--visibility-public" id="case_{{ case.name }}" data-toggle="collapse" data-target="#case_{{ case.name }} .collapse">
+<div class="element__node node--clickable node--case node--visibility-public" id="case_{{ case.name }}" data-bs-toggle="collapse" data-bs-target="#case_{{ case.name }} .collapse">
     <h3 class="node__header">{{ case.name }}</h3>
 
     {% if case.summary %}
@@ -8,8 +8,8 @@
     {% endif %}
 
     {% if case.deprecated %}
-        <div class="pull-right">
-            <span class="label label-important">deprecated</span>
+        <div class="float-end badges">
+            <span class="badge text-bg-danger">deprecated</span>
         </div>
     {% endif %}
 
@@ -21,7 +21,7 @@
         {% endif %}
 
         {% if case.value %}
-            <table class="table table-condensed">
+            <table class="table table-sm">
                 <tbody>
                     <tr>
                         <th scope="row">Value</th>
@@ -32,7 +32,7 @@
         {% endif %}
 
         {% if case.tags|length > 0 or case.deprecated %}
-            <table class="table table-condensed">
+            <table class="table table-sm">
                 <tbody>
                     {% for tagList in case.tags %}
                         {% if tagList|length %}

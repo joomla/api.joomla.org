@@ -1,6 +1,6 @@
 {% import 'base/macros.html.twig' as macros %}
 
-<div class="element__node node--clickable node--constant node--visibility-public{{ constant.parent.name != node.name ? ' node--inherited' : '' }}" id="constant_{{ constant.name }}" data-toggle="collapse" data-target="#constant_{{ constant.name }} .collapse">
+<div class="element__node node--clickable node--constant node--visibility-public{{ constant.parent.name != node.name ? ' node--inherited' : '' }}" id="constant_{{ constant.name }}" data-bs-toggle="collapse" data-bs-target="#constant_{{ constant.name }} .collapse">
     <h3 class="node__header">{{ constant.name }}</h3>
 
     {% if constant.summary %}
@@ -8,9 +8,9 @@
     {% endif %}
 
     {% if (constant.parent.name != node.name) or constant.deprecated %}
-        <div class="pull-right">
-            {% if constant.parent.name != node.name %}<span class="label">inherited</span>{% endif %}
-            {% if constant.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
+        <div class="float-end badges">
+            {% if constant.parent.name != node.name %}<span class="badge text-bg-secondary">inherited</span>{% endif %}
+            {% if constant.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
         </div>
     {% endif %}
 
@@ -21,7 +21,7 @@
             <div class="node__description">{{ constant.description|description|markdown|raw }}</div>
         {% endif %}
 
-        <table class="table table-condensed">
+        <table class="table table-sm">
             <tbody>
                 <tr>
                     <th scope="row">Value</th>

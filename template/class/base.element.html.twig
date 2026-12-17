@@ -6,7 +6,7 @@
 </h1>
 
 {% if node.parent|length or node.interfaces|length %}
-    <small class="pull-right">
+    <small class="float-end badges">
         {% if node.parent|length %}
             Extends {{ node.parent|route|join(', ')|raw }}
         {% endif %}
@@ -27,11 +27,11 @@
 {% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated or node.description %}
     <div class="element__description">
         {% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated %}
-            <div class="pull-right">
-                {% if node.final %}<span class="label">final</span>{% endif %}
-                {% if node.abstract %}<span class="label">abstract</span>{% endif %}
-                {% if node is class and node.readOnly %}<span class="label">readonly</span>{% endif %}
-                {% if node.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
+            <div class="float-end badges">
+                {% if node.final %}<span class="badge text-bg-secondary">final</span>{% endif %}
+                {% if node.abstract %}<span class="badge text-bg-secondary">abstract</span>{% endif %}
+                {% if node is class and node.readOnly %}<span class="badge text-bg-secondary">readonly</span>{% endif %}
+                {% if node.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
             </div>
         {% endif %}
         {% if node.description %}{{ node.description|description|markdown|raw }}{% endif %}
@@ -39,7 +39,7 @@
 {% endif %}
 
 {% if node.tags|length or node.deprecated %}
-    <table class="table table-condensed">
+    <table class="table table-sm">
         {% for tagList in node.tags %}
             {% if tagList|length %}
                 {% if tagList.0.name not in ['method', 'property', 'codeCoverageIgnore'] %}

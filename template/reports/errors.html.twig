@@ -5,18 +5,18 @@
 {% endblock %}
 
 {% block content %}
-    <div class="row-fluid">
-        <aside class="span5">
-            <ul class="side-nav nav nav-list">
-                <li class="nav-header">Filter type</li>
+    <div class="row api-page">
+        <aside class="col-lg-4 api-page__navigation">
+            <ul class="list-unstyled api-report-nav">
+                <li class="api-nav__header">Filter type</li>
                 <li>
-                    <div class="btn-group type-filter" data-toggle="buttons-checkbox">
-                        <button class="btn critical active" aria-pressed="true" title="Show critical errors">Critical</button>
-                        <button class="btn error active" aria-pressed="true" title="Show errors">Error</button>
-                        <button class="btn notice active" aria-pressed="true" title="Show notices">Notice</button>
+                    <div class="btn-group btn-group-sm type-filter" data-bs-toggle="buttons-checkbox">
+                        <button type="button" class="btn btn-outline-secondary critical active" aria-pressed="true" title="Show critical errors">Critical</button>
+                        <button type="button" class="btn btn-outline-secondary error active" aria-pressed="true" title="Show errors">Error</button>
+                        <button type="button" class="btn btn-outline-secondary notice active" aria-pressed="true" title="Show notices">Notice</button>
                     </div>
                 </li>
-                <li class="nav-header">Navigation</li>
+                <li class="api-nav__header">Navigation</li>
                 {% set errorCount = 0 %}
                 {% set fileCounts = [] %}
                 {% for file in project.files|sort_asc %}
@@ -29,7 +29,7 @@
                         {% endfor %}
                         {% if fileCount > 0 %}
                             {% set fileCounts = fileCounts|merge({(file.path): fileCount}) %}
-                            <li><a href="{{ path('errors.html') }}#{{ file.path }}"><i class="icon-file"></i> {{ file.path }}</a></li>
+                            <li><a href="{{ path('errors.html') }}#{{ file.path }}">{{ file.path }}</a></li>
                         {% endif %}
                         {% set errorCount = errorCount + fileCount %}
                     {% endif %}
@@ -37,7 +37,7 @@
             </ul>
         </aside>
 
-        <main class="span7">
+        <main class="col-lg-8">
             <h1>Compilation Errors</h1>
 
             {% if errorCount <= 0 %}
@@ -48,9 +48,9 @@
                         {% if file.allerrors|length > 0 and fileCounts[file.path] is defined %}
                             <div class="errors__file">
                                 <h2 class="errors__file--header" id="{{ file.path }}">
-                                    {{ file.path }} <span class="pull-right badge badge-info">{{ fileCounts[file.path] }}</span>
+                                    {{ file.path }} <span class="float-end badge rounded-pill text-bg-secondary">{{ fileCounts[file.path] }}</span>
                                 </h2>
-                                <table class="table table-bordered table-condensed">
+                                <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr>
                                             <th scope="col">Type</th>
@@ -75,11 +75,6 @@
                     {% endfor %}
                 </div>
             {% endif %}
-
-            <ul class="breadcrumb">
-                <li><a href="{% if path('/') == '' %}?{% else %}{{ path('/') }}{% endif %}"><i class="icon-flag"></i></a> <span class="divider">/</span></li>
-                <li class="active">Compilation Errors</li>
-            </ul>
         </main>
     </div>
 {% endblock %}
