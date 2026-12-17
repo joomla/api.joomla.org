@@ -18,6 +18,8 @@ Most of the static media assets in `/assets` (CSS, JavaScript, and images) are a
 
 The pages use the joomla.org site template (`https://cdn.joomla.org/template/css/template_4.0.x.min.css`, based on Bootstrap 5), with the same header and footer as the other joomla.org sites, plus `css/api.css`. The icons of the header and footer come from Font Awesome Free (`css/fontawesome.min.css` and `webfonts/`, the stylesheet the joomla.org sites use). Documentation built with older versions of the template uses `css/overrides.css` with template 3.0.0 instead.
 
+The class pages link to their source file on GitHub. CI passes the address with `--setting="source.url=..."`, where `{path}` is the path of the file in its repository, `{repo}` the repository of a framework package and `{ref}` its checked out tag; the tags of the framework packages come from `repos/framework-refs.txt`, which `robo repos:checkout` writes.
+
 The class hierarchy diagram is not drawn by phpDocumentor: the template writes the class relations as Graphviz source to `classes.dot`, which the CI pipeline renders with `sfdp -Tsvg classes.dot -o classes.svg` (Graphviz is required for this step; locally, run the same command in the build folder).
 
 The current template and the static pages only use `js/api.js` (plain JavaScript), `js/prism.min.js` and, on the class hierarchy diagram, `js/svg-pan-zoom.min.js`. `js/template.js`, jQuery, jquery-migrate, `js/bootstrap.min.js` and the iviewer files are no longer used by the template, but documentation built with older versions of it still loads them from the server, so they have to stay until all of that documentation has been rebuilt.

@@ -397,6 +397,24 @@ html {
     overflow-x: auto;
 }
 
+/* Permalinks of the members, shown on hover */
+
+.permalink {
+    font-size: .875rem;
+    color: var(--api-muted);
+    text-decoration: none;
+    opacity: 0;
+}
+
+.node__header:hover .permalink,
+.permalink:focus {
+    opacity: 1;
+}
+
+.permalink:hover {
+    color: var(--api-link-active);
+}
+
 /*
  * Namespace pages and index
  */

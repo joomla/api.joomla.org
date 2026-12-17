@@ -94,3 +94,32 @@
         </dd>
     {% endif %}
 {% endmacro %}
+
+{#
+ # URL of the source file of an element on GitHub, or nothing. The URL comes from the "source.url"
+ # setting (phpdoc --setting="source.url=..."), where {path} is the file path inside the repository,
+ # {repo} the repository of a framework package and {ref} the tag or branch of the repository, taken
+ # from the "source.refs" setting ("folder:ref,folder:ref,..."). Files are expected in repos/<folder>/.
+ #}
+{% macro sourceUrl(element) %}
+    {%- set pattern = project.settings.custom['source.url'] ?? '' -%}
+    {%- set parts = element.file ? element.file.path|split('/') : [] -%}
+    {%- if pattern and parts|length > 2 and parts[0] == 'repos' -%}
+        {%- set ref = '' -%}
+        {%- for entry in (project.settings.custom['source.refs'] ?? '')|split(',') -%}
+            {%- if entry|split(':')|first == parts[1] -%}
+                {%- set ref = entry|split(':')|last -%}
+            {%- endif -%}
+        {%- endfor -%}
+        {#- Framework packages whose repository name differs from their folder, see packages.yml -#}
+        {%- set repositories = {'github': 'github-api', 'mediawiki': 'mediawiki-api'} -%}
+        {%- if ref or '{ref}' not in pattern -%}
+            {{- pattern|replace({'{repo}': repositories[parts[1]] ?? parts[1], '{ref}': ref, '{path}': parts|slice(2)|join('/')}) -}}
+        {%- endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+{# Permalink to a member of the current page #}
+{% macro permalink(node, anchor) %}
+    <a class="permalink" href="{{ link(node) }}#{{ anchor }}" title="Permalink" aria-label="Permalink">#</a>
+{% endmacro %}
