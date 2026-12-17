@@ -1,0 +1,64 @@
+{#
+ # Graphviz source for the class hierarchy diagram (graph_class.html).
+ # CI renders it with: sfdp -Tsvg classes.dot -o classes.svg
+ #
+ # The force-directed sfdp layout keeps the diagram roughly square; a layered dot layout of the CMS
+ # is tens of thousands of points wide because a few base classes and interfaces have dozens of children.
+ #
+ # Every node gets the FQCN as id (used by the search box and deep links in api.js)
+ # and the URL of its documentation page.
+ #}
+{%- macro id(fqsen) -%}
+    {{- (fqsen ~ '')|replace({'\\': '\\\\', '"': '\\"'})|raw -}}
+{%- endmacro -%}
+{#- Graphviz expands escape sequences in tooltips twice, so backslashes have to be quadrupled there -#}
+{%- macro tooltip(fqsen) -%}
+    {{- (fqsen ~ '')|replace({'\\': '\\\\\\\\', '"': '\\"'})|raw -}}
+{%- endmacro -%}
+{%- macro fqsen(element) -%}
+    {{- (element.fullyQualifiedStructuralElementName ?? element) ~ '' -}}
+{%- endmacro -%}
+{%- import _self as dot -%}
+digraph classes {
+    graph [layout="sfdp", overlap="prism", splines=false, sep="+6", K=0.6, fontname="Helvetica", fontsize=10];
+    node [shape="box", style="filled", fillcolor="#ffffff", color="#516f42", fontname="Helvetica", fontsize=10, height=0.3, target="_top"];
+    edge [arrowhead="empty", color="#516f42"];
+
+{% set known = {} %}
+{% for type, elements in {'class': project.indexes.classes, 'interface': project.indexes.interfaces, 'trait': project.indexes.traits, 'enum': project.indexes.enums} %}
+{% for element in elements %}
+{% set fqsen = dot.fqsen(element) ~ "" %}
+{% set known = known|merge({(fqsen): true}) %}
+    "{{ dot.id(fqsen) }}" [id="{{ dot.id(fqsen) }}", label="{{ element.name }}", tooltip="{{ dot.tooltip(fqsen) }}", URL="{{ link(element) }}"{% if type == 'interface' %}, fillcolor="#eef6ea"{% elseif type == 'trait' %}, fillcolor="#fdf6e3"{% elseif type == 'enum' %}, fillcolor="#eaf2fb"{% endif %}{% if element.abstract %}, fontname="Helvetica-Oblique"{% endif %}];
+{% endfor %}
+{% endfor %}
+
+{% set external = {} %}
+{% for type, elements in {'class': project.indexes.classes, 'interface': project.indexes.interfaces, 'trait': project.indexes.traits, 'enum': project.indexes.enums} %}
+{% for element in elements %}
+{% set fqsen = dot.fqsen(element) ~ "" %}
+{% set parents = type == 'interface' ? element.parent : (element.parent ? [element.parent] : []) %}
+{% for parent in parents %}
+{% set parentFqsen = dot.fqsen(parent) ~ "" %}
+{% if parentFqsen %}
+{% if known[parentFqsen] is not defined %}{% set external = external|merge({(parentFqsen): true}) %}{% endif %}
+    "{{ dot.id(fqsen) }}" -> "{{ dot.id(parentFqsen) }}";
+{% endif %}
+{% endfor %}
+{% for interface in type in ['class', 'enum'] ? element.interfaces : [] %}
+{% set interfaceFqsen = dot.fqsen(interface) ~ "" %}
+{% if known[interfaceFqsen] is not defined %}{% set external = external|merge({(interfaceFqsen): true}) %}{% endif %}
+    "{{ dot.id(fqsen) }}" -> "{{ dot.id(interfaceFqsen) }}" [style="dashed"];
+{% endfor %}
+{% for trait in type in ['class', 'trait', 'enum'] ? element.usedTraits : [] %}
+{% set traitFqsen = dot.fqsen(trait) ~ "" %}
+{% if known[traitFqsen] is not defined %}{% set external = external|merge({(traitFqsen): true}) %}{% endif %}
+    "{{ dot.id(fqsen) }}" -> "{{ dot.id(traitFqsen) }}" [style="dotted", arrowhead="open"];
+{% endfor %}
+{% endfor %}
+{% endfor %}
+
+{% for fqsen, unused in external %}
+    "{{ dot.id(fqsen) }}" [id="{{ dot.id(fqsen) }}", label="{{ dot.id(fqsen)|split('\\\\')|last }}", tooltip="{{ dot.tooltip(fqsen) }}", color="#999999", fontcolor="#666666", style="dashed"];
+{% endfor %}
+}

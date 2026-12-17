@@ -1,0 +1,11 @@
+{# Deprecations declared only with the #[\Deprecated] attribute (PHP 8.4); @deprecated tags are listed with the other tags #}
+{% if node.deprecated and node.tags.deprecated is not defined %}
+    <tr>
+        <th scope="row">deprecated</th>
+        <td>
+            {% for deprecation in node.deprecations %}
+                {{ (deprecation.version|trim('\'"') ~ ' ' ~ (deprecation.description|description))|markdown|raw }}
+            {% endfor %}
+        </td>
+    </tr>
+{% endif %}

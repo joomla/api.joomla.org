@@ -1,32 +1,33 @@
 {% extends 'layout.html.twig' %}
 
-{% block stylesheets %}
+{% block javascripts %}
     {{ parent() }}
-    <link rel="stylesheet" href="https://api.joomla.org/css/jquery.iviewer.css" media="all" />
+    <script src="https://api.joomla.org/js/svg-pan-zoom.min.js"></script>
 {% endblock %}
 
 {% block content %}
     <div class="row-fluid">
         <main class="span12">
+            <div class="class-graph__toolbar">
+                <form class="form-inline class-graph__search" id="class-graph-search" role="search">
+                    <label for="class-graph-query">Find</label>
+                    <input type="search" id="class-graph-query" class="input-xlarge" list="class-graph-elements" placeholder="Class, interface, trait or enum" autocomplete="off">
+                    <datalist id="class-graph-elements"></datalist>
+                    <button type="submit" class="btn">Show</button>
+                    <span class="class-graph__message" id="class-graph-message" aria-live="polite"></span>
+                </form>
+                <div class="btn-group class-graph__controls">
+                    <button type="button" class="btn" data-graph-action="zoom-in" title="Zoom in">+</button>
+                    <button type="button" class="btn" data-graph-action="zoom-out" title="Zoom out">&minus;</button>
+                    <button type="button" class="btn" data-graph-action="actual-size" title="Show at 100%, starting top left">100%</button>
+                    <button type="button" class="btn" data-graph-action="fit" title="Show the whole diagram">Fit</button>
+                </div>
+            </div>
             <div class="well wrapper">
-                <div id="viewer" class="viewer"></div>
+                <object id="class-graph" class="class-graph" type="image/svg+xml" data="{{ path('classes.svg') }}" width="100%">
+                    <a href="{{ path('classes.svg') }}">Class hierarchy diagram</a>
+                </object>
             </div>
         </main>
     </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-mousewheel/3.1.13/jquery.mousewheel.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
-    <script src="https://api.joomla.org/js/jquery.iviewer.min.js"></script>
-    <script type="text/javascript">
-        $(window).resize(function () {
-            $("#viewer").height($(window).height() - 260);
-        });
-
-        $(document).ready(function () {
-            $("#viewer").iviewer({src: "{{ path('classes.svg') }}", zoom_animation: false});
-            $('#viewer img').bind('dragstart', function (event) {
-                event.preventDefault();
-            });
-        });
-    </script>
 {% endblock %}

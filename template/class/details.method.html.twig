@@ -4,10 +4,10 @@
     {% include 'class/attributes.html.twig' with {'node': method} %}
 
     {% if method.description %}
-        <div class="node__description">{{ method.description|markdown|raw }}</div>
+        <div class="node__description">{{ method.description|description|markdown|raw }}</div>
     {% endif %}
 
-    {% if method.tags|length > 0 %}
+    {% if method.tags|length > 0 or method.deprecated %}
         <table class="table table-condensed">
             <tbody>
                 {% for tagList in method.tags %}
@@ -25,7 +25,7 @@
                                             {% if tag.name == 'since' %}
                                                 {{ tag.version|markdown|raw }}
                                             {% elseif tag.name == 'deprecated' %}
-                                                {{ (tag.version ~ ' ' ~ tag.description)|markdown|raw }}
+                                                {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
                                             {% elseif tag.name == 'see' %}
                                                 {% if tag.reference|slice(0, 4) == 'http' %}
                                                     {{ tag.reference|markdown|raw }}
@@ -34,9 +34,9 @@
                                                 {% endif %}
                                             {% elseif tag.name == 'throws' %}
                                                 {% set tTypes = tag.type|route|join('|')|raw %}
-                                                {{ ('<code>' ~ tTypes ~ '</code>' ~ tag.description)|markdown|raw }}
+                                                {{ ('<code>' ~ tTypes ~ '</code>' ~ (tag.description|description))|markdown|raw }}
                                             {% else %}
-                                                {{ tag.description|markdown|raw }}
+                                                {{ tag.description|description|markdown|raw }}
                                             {% endif %}
                                         {% endfor %}
                                     </td>
@@ -45,6 +45,7 @@
                         {% endif %}
                     {% endif %}
                 {% endfor %}
+                {% include 'class/deprecations.html.twig' with {'node': method} %}
             </tbody>
         </table>
     {% endif %}
@@ -55,7 +56,7 @@
             {% for argument in method.arguments %}
                 <dt class="argument__name">{{ argument.name }}</dt>
                 {% set aTypes = argument.type|route|join('|')|raw %}
-                <dd>{{ ('<code>' ~ aTypes ~ '</code>' ~ argument.description)|markdown|raw }}</dd>
+                <dd>{{ ('<code>' ~ aTypes ~ '</code>' ~ (argument.description|description))|markdown|raw }}</dd>
             {% endfor %}
         </dl>
     {% endif %}
@@ -63,6 +64,6 @@
     {% if method.response.type and method.response.type|join() != 'void' %}
         <h4 class="node__subheader">Response</h4>
         {% set rTypes = method.response.type|route|join('|')|raw %}
-        {{ ('<code>' ~ rTypes ~ '</code>' ~ method.response.description)|markdown|raw }}
+        {{ ('<code>' ~ rTypes ~ '</code>' ~ (method.response.description|description))|markdown|raw }}
     {% endif %}
 </div>

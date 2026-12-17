@@ -7,10 +7,10 @@
         {{ constant.summary|markdown|raw }}
     {% endif %}
 
-    {% if (constant.parent.name != node.name) or (constant.tags.deprecated is defined) %}
+    {% if (constant.parent.name != node.name) or constant.deprecated %}
         <div class="pull-right">
             {% if constant.parent.name != node.name %}<span class="label">inherited</span>{% endif %}
-            {% if constant.tags.deprecated is defined %}<span class="label label-important">deprecated</span>{% endif %}
+            {% if constant.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
         </div>
     {% endif %}
 
@@ -18,7 +18,7 @@
         {% include 'class/attributes.html.twig' with {'node': constant} %}
 
         {% if constant.description %}
-            <div class="node__description">{{ constant.description|markdown|raw }}</div>
+            <div class="node__description">{{ constant.description|description|markdown|raw }}</div>
         {% endif %}
 
         <table class="table table-condensed">
@@ -43,7 +43,7 @@
                                                 {% if tag.name == 'since' %}
                                                     {{ tag.version|markdown|raw }}
                                                 {% elseif tag.name == 'deprecated' %}
-                                                    {{ (tag.version ~ ' ' ~ tag.description)|markdown|raw }}
+                                                    {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
                                                 {% elseif tag.name == 'see' %}
                                                     {% if tag.reference|slice(0, 4) == 'http' %}
                                                         {{ tag.reference|markdown|raw }}
@@ -51,7 +51,7 @@
                                                         {{ tag.reference|route|raw }}
                                                     {% endif %}
                                                 {% else %}
-                                                    {{ tag.description|markdown|raw }}
+                                                    {{ tag.description|description|markdown|raw }}
                                                 {% endif %}
                                             {% endfor %}
                                         </td>
@@ -61,6 +61,7 @@
                         {% endif %}
                     {% endfor %}
                 {% endif %}
+                {% include 'class/deprecations.html.twig' with {'node': constant} %}
             </tbody>
         </table>
 
