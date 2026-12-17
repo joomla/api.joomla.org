@@ -45,7 +45,7 @@
         <li class="nav-header private">» Private
             <ul>
                 {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
-                {% for method in node.methods.merge(specialMethods)|sort_asc %}
+                {% for item in node.methods.merge(specialMethods)|sort_asc %}
                     {% set type = 'method' %}
                     {% if item.visibility == 'private' %}
                         {{ block('sidebar_entry') }}
