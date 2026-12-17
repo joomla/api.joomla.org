@@ -76,8 +76,7 @@ steps:
       - |
         if [ "$JTYPE" = "cms" ]; then
         git clone https://github.com/joomla/joomla-cms.git ./repos/joomla-cms
-        cd repos/joomla-cms
-        git checkout tags/$JVERSION
+        git -C repos/joomla-cms checkout tags/$JVERSION
         fi
 
   - name: generate_documentation
@@ -95,7 +94,8 @@ steps:
         if [ "$JTYPE" = "cms" ]; then
         export MINORVERSION=${JVERSION%.*}
         export MAJORVERSION=${JVERSION%%.*}
-        phpdoc -d "./repos/joomla-cms/libraries/src" -t "./build/cms-$MAJORVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! CMS $MINORVERSION.x API" --defaultpackagename "Joomla CMS" --setting="source.url=https://github.com/joomla/joomla-cms/blob/$JVERSION/{path}"
+        # CMS 4 uses Framework 2, CMS 5 Framework 3, ...
+        phpdoc -d "./repos/joomla-cms/libraries/src" -t "./build/cms-$MAJORVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! CMS $MINORVERSION.x API" --defaultpackagename "Joomla CMS" --setting="source.url=https://github.com/joomla/joomla-cms/blob/$JVERSION/{path}" --setting="framework.url=https://api.joomla.org/framework-$((MAJORVERSION - 2))/"
         fi
 
   - name: render_class_diagram

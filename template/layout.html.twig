@@ -46,7 +46,7 @@
             <script src="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/js/api.js"></script>
         {% endblock %}
     </head>
-    <body class="site">
+    <body class="site"{% if project.settings.custom['framework.url'] ?? '' %} data-framework-url="{{ project.settings.custom['framework.url'] }}"{% endif %}>
         {% include 'base/joomla-header.html.twig' %}
 
         {% block header %}
