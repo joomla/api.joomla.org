@@ -3,7 +3,7 @@
     {% for file in files %}
         {% set count = count + file.markers|length %}
     {% endfor %}
-    <span class="badge text-bg-info">{{ count }}</span>
+    <span class="badge rounded-pill text-bg-secondary">{{ count }}</span>
 {% endmacro %}
 
 {% macro renderErrorCounter(files) %}
@@ -15,7 +15,7 @@
             {% endif %}
         {% endfor %}
     {% endfor %}
-    <span class="badge text-bg-info">{{ count }}</span>
+    <span class="badge rounded-pill text-bg-secondary">{{ count }}</span>
 {% endmacro %}
 
 {% macro renderDeprecatedCounter(elements) %}
@@ -25,24 +25,72 @@
             {% set count = count + element.deprecations|length %}
         {% endif %}
     {% endfor %}
-    <span class="badge text-bg-info">{{ count }}</span>
+    <span class="badge rounded-pill text-bg-secondary">{{ count }}</span>
 {% endmacro %}
 
-{% macro elementSummary(element, type) %}
-    <div class="element element--clickable element--{{ type }} element--visibility-{{ type not in ['function', 'constant'] ? element.visibility : 'public' }}" id="{{ type }}_{{ element.name }}"{% if type in ['function', 'constant'] %} data-bs-toggle="collapse" data-bs-target="#{{ type }}_{{ element.name }} .collapse"{% endif %}>
-        <div>
-            <h3 class="element__header">{{ element.name }}</h3>
-        </div>
-        {% if element.summary %}
-            <p class="element__summary">{{ element.summary }}</p>
+{#
+ # Badges for the modifiers of an element, shown at the right of its name.
+ #}
+{% macro badges(element, inherited) %}
+    {%- set badges -%}
+        {%- if inherited %}<span class="badge text-bg-light">inherited</span>{% endif -%}
+        {%- if element.static %}<span class="badge text-bg-secondary">static</span>{% endif -%}
+        {%- if element.final %}<span class="badge text-bg-secondary">final</span>{% endif -%}
+        {%- if element.abstract %}<span class="badge text-bg-secondary">abstract</span>{% endif -%}
+        {%- if element is class and element.readOnly %}<span class="badge text-bg-secondary">readonly</span>{% endif -%}
+        {%- if element is property and element.readOnly %}<span class="badge text-bg-secondary">readonly</span>{% endif -%}
+        {%- if element is property and element.writeOnly %}<span class="badge text-bg-secondary">write-only</span>{% endif -%}
+        {%- if element is property and element.isVirtual %}<span class="badge text-bg-secondary">virtual</span>{% endif -%}
+        {%- if element.tags.api is defined %}<span class="badge text-bg-info">api</span>{% endif -%}
+        {%- if element.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif -%}
+    {%- endset -%}
+    {%- if badges|trim %}<span class="badges">{{ badges }}</span>{% endif -%}
+{% endmacro %}
+
+{#
+ # The value of a single tag.
+ #}
+{% macro tagValue(tag) %}
+    {%- if tag.name == 'since' -%}
+        {{ tag.version|markdown|raw }}
+    {%- elseif tag.name == 'deprecated' -%}
+        {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
+    {%- elseif tag.name == 'see' -%}
+        {%- if tag.reference|slice(0, 4) == 'http' -%}
+            {{ tag.reference|markdown|raw }}
+        {%- else -%}
+            {{ tag.reference|route|raw }}
+        {%- endif -%}
+    {%- elseif tag.name == 'throws' -%}
+        {{ ('<code>' ~ tag.type|route|join('|') ~ '</code> ' ~ (tag.description|description))|markdown|raw }}
+    {%- else -%}
+        {{ tag.description|description|markdown|raw }}
+    {%- endif -%}
+{% endmacro %}
+
+{#
+ # The tags of an element as <dt>/<dd> pairs, without the tags in exclude and the default package.
+ # Deprecations declared only with the #[\Deprecated] attribute (PHP 8.4) are added as well.
+ # Callers wrap the result in a <dl> when it is not empty.
+ #}
+{% macro tagRows(element, exclude) %}
+    {% import _self as self %}
+    {% for tagList in element.tags %}
+        {% if tagList|length and tagList.0.name not in exclude and not (tagList.0.name == 'package' and tagList.0.description == 'Default') %}
+            <dt>{{ tagList.0.name }}</dt>
+            <dd>
+                {% for tag in tagList %}
+                    {{ self.tagValue(tag) }}
+                {% endfor %}
+            </dd>
         {% endif %}
-        <div class="collapse">
-            {% if type in ['function', 'constant'] %}
-                {% include 'class/details.method.html.twig' with {'method': element} %}
-            {% elseif element.description %}
-                {{ element.description|description|markdown|raw }}
-            {% endif %}
-        </div>
-        {% if path(element) and type not in ['function', 'constant'] %}<a href="{{ path(element|route('url')) }}" class="element__details">« More »</a>{% endif %}
-    </div>
+    {% endfor %}
+    {% if element.deprecated and element.tags.deprecated is not defined %}
+        <dt>deprecated</dt>
+        <dd>
+            {% for deprecation in element.deprecations %}
+                {{ (deprecation.version|trim('\'"') ~ ' ' ~ (deprecation.description|description))|markdown|raw }}
+            {% endfor %}
+        </dd>
+    {% endif %}
 {% endmacro %}

@@ -1,69 +1,27 @@
 {% import 'base/macros.html.twig' as macros %}
 
-<div class="collapse">
-    {% include 'class/attributes.html.twig' with {'node': method} %}
+{% include 'class/attributes.html.twig' with {'node': method} %}
 
-    {% if method.description %}
-        <div class="node__description">{{ method.description|description|markdown|raw }}</div>
-    {% endif %}
+{% if not method.description.empty %}
+    <div class="node__description">{{ method.description|description|markdown|raw }}</div>
+{% endif %}
 
-    {% if method.tags|length > 0 or method.deprecated %}
-        <table class="table table-sm">
-            <tbody>
-                {% for tagList in method.tags %}
-                    {% if tagList|length %}
-                        {% if tagList.0.name not in ['param', 'return', 'api', 'codeCoverageIgnore'] %}
-                            {% if tagList.0.name == 'package' and tagList.0.description == 'Default' %}
-                                {# Do not display the package tag if its value is "Default" #}
-                            {% else %}
-                                <tr>
-                                    <th scope="row">
-                                        {{ tagList.0.name }}
-                                    </th>
-                                    <td>
-                                        {% for tag in tagList %}
-                                            {% if tag.name == 'since' %}
-                                                {{ tag.version|markdown|raw }}
-                                            {% elseif tag.name == 'deprecated' %}
-                                                {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
-                                            {% elseif tag.name == 'see' %}
-                                                {% if tag.reference|slice(0, 4) == 'http' %}
-                                                    {{ tag.reference|markdown|raw }}
-                                                {% else %}
-                                                    {{ tag.reference|route|raw }}
-                                                {% endif %}
-                                            {% elseif tag.name == 'throws' %}
-                                                {% set tTypes = tag.type|route|join('|')|raw %}
-                                                {{ ('<code>' ~ tTypes ~ '</code>' ~ (tag.description|description))|markdown|raw }}
-                                            {% else %}
-                                                {{ tag.description|description|markdown|raw }}
-                                            {% endif %}
-                                        {% endfor %}
-                                    </td>
-                                </tr>
-                            {% endif %}
-                        {% endif %}
-                    {% endif %}
-                {% endfor %}
-                {% include 'class/deprecations.html.twig' with {'node': method} %}
-            </tbody>
-        </table>
-    {% endif %}
+{% set tags = macros.tagRows(method, ['param', 'return', 'api', 'codeCoverageIgnore']) %}
+{% if tags|trim %}
+    <dl class="node__tags">{{ tags }}</dl>
+{% endif %}
 
-    {% if method.arguments|length > 0 %}
-        <h4 class="node__subheader">Arguments</h4>
-        <dl class="method__arguments">
-            {% for argument in method.arguments %}
-                <dt class="argument__name">{{ argument.name }}</dt>
-                {% set aTypes = argument.type|route|join('|')|raw %}
-                <dd>{{ ('<code>' ~ aTypes ~ '</code>' ~ (argument.description|description))|markdown|raw }}</dd>
-            {% endfor %}
-        </dl>
-    {% endif %}
+{% if method.arguments|length > 0 %}
+    <h4 class="node__subheader">Arguments</h4>
+    <dl class="method__arguments">
+        {% for argument in method.arguments %}
+            <dt class="argument__name">{{ argument.isVariadic ? '...' }}${{ argument.name }}</dt>
+            <dd>{{ ('<code>' ~ argument.type|route|join('|') ~ '</code> ' ~ (argument.description|description))|markdown|raw }}</dd>
+        {% endfor %}
+    </dl>
+{% endif %}
 
-    {% if method.response.type and method.response.type|join() != 'void' %}
-        <h4 class="node__subheader">Response</h4>
-        {% set rTypes = method.response.type|route|join('|')|raw %}
-        {{ ('<code>' ~ rTypes ~ '</code>' ~ (method.response.description|description))|markdown|raw }}
-    {% endif %}
-</div>
+{% if method.response.type and method.response.type|join() != 'void' %}
+    <h4 class="node__subheader">Response</h4>
+    {{ ('<code>' ~ method.response.type|route|join('|') ~ '</code> ' ~ (method.response.description|description))|markdown|raw }}
+{% endif %}

@@ -1,7 +1,6 @@
 {% extends 'layout.html.twig' %}
 
 {% import 'base/navigation.html.twig' as navigation %}
-{% import 'base/macros.html.twig' as macros %}
 
 {% macro elementList(title, elements, type) %}
     {% if elements|length > 0 %}
@@ -54,20 +53,16 @@
 
             {% if node.functions|length > 0 %}
                 <h2 class="namespace__header" id="toc-functions">Functions</h2>
-                <div class="namespace__functions">
-                    {% for function in node.functions|sort_asc %}
-                        {{ macros.elementSummary(function, 'function') }}
-                    {% endfor %}
-                </div>
+                {% for function in node.functions|sort_asc %}
+                    {% include 'class/method.html.twig' with {'method': function, 'node': node} %}
+                {% endfor %}
             {% endif %}
 
             {% if node.constants|length > 0 %}
                 <h2 class="namespace__header" id="toc-constants">Constants</h2>
-                <div class="namespace__constants">
-                    {% for constant in node.constants|sort_asc %}
-                        {{ macros.elementSummary(constant, 'constant') }}
-                    {% endfor %}
-                </div>
+                {% for constant in node.constants|sort_asc %}
+                    {% include 'class/constant.html.twig' with {'constant': constant, 'node': node} %}
+                {% endfor %}
             {% endif %}
         </main>
     </div>

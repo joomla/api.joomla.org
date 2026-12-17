@@ -1,73 +1,27 @@
 {% import 'base/macros.html.twig' as macros %}
-
-<div class="element__node node--clickable node--constant node--visibility-public{{ constant.parent.name != node.name ? ' node--inherited' : '' }}" id="constant_{{ constant.name }}" data-bs-toggle="collapse" data-bs-target="#constant_{{ constant.name }} .collapse">
-    <h3 class="node__header">{{ constant.name }}</h3>
-
-    {% if constant.summary %}
-        {{ constant.summary|markdown|raw }}
+{# A class constant, or a constant of a namespace (node is then the namespace) #}
+{% set summary %}{% if constant.summary %}{{ constant.summary|markdown|raw }}{% endif %}{% endset %}
+{% set details %}
+    {% include 'class/attributes.html.twig' with {'node': constant} %}
+    {% if not constant.description.empty %}
+        <div class="node__description">{{ constant.description|description|markdown|raw }}</div>
     {% endif %}
-
-    {% if (constant.parent.name != node.name) or constant.deprecated %}
-        <div class="float-end badges">
-            {% if constant.parent.name != node.name %}<span class="badge text-bg-secondary">inherited</span>{% endif %}
-            {% if constant.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
-        </div>
-    {% endif %}
-
-    <div class="collapse">
-        {% include 'class/attributes.html.twig' with {'node': constant} %}
-
-        {% if constant.description %}
-            <div class="node__description">{{ constant.description|description|markdown|raw }}</div>
-        {% endif %}
-
-        <table class="table table-sm">
-            <tbody>
-                <tr>
-                    <th scope="row">Value</th>
-                    <td>{{ constant.value }}</td>
-                </tr>
-                {% if constant.tags|length > 0 %}
-                    {% for tagList in constant.tags %}
-                        {% if tagList|length %}
-                            {% if tagList.0.name not in ['var'] %}
-                                {% if tagList.0.name == 'package' and tagList.0.description == 'Default' %}
-                                    {# Do not display the package tag if its value is "Default" #}
-                                {% else %}
-                                    <tr>
-                                        <th scope="row">
-                                            {{ tagList.0.name }}
-                                        </th>
-                                        <td>
-                                            {% for tag in tagList %}
-                                                {% if tag.name == 'since' %}
-                                                    {{ tag.version|markdown|raw }}
-                                                {% elseif tag.name == 'deprecated' %}
-                                                    {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
-                                                {% elseif tag.name == 'see' %}
-                                                    {% if tag.reference|slice(0, 4) == 'http' %}
-                                                        {{ tag.reference|markdown|raw }}
-                                                    {% else %}
-                                                        {{ tag.reference|route|raw }}
-                                                    {% endif %}
-                                                {% else %}
-                                                    {{ tag.description|description|markdown|raw }}
-                                                {% endif %}
-                                            {% endfor %}
-                                        </td>
-                                    </tr>
-                                {% endif %}
-                            {% endif %}
-                        {% endif %}
-                    {% endfor %}
-                {% endif %}
-                {% include 'class/deprecations.html.twig' with {'node': constant} %}
-            </tbody>
-        </table>
-
+    <dl class="node__tags">
+        <dt>Value</dt>
+        <dd><code>{{ constant.value }}</code></dd>
         {% if constant.type and constant.type|join() != 'void' %}
-            <h4 class="node__subheader">Type(s)</h4>
-            <code>{{ constant.type|route|join('|')|raw }}</code>
+            <dt>Type</dt>
+            <dd><code>{{ constant.type|route|join('|')|raw }}</code></dd>
         {% endif %}
-    </div>
-</div>
+        {{ macros.tagRows(constant, ['var']) }}
+    </dl>
+{% endset %}
+{% include 'class/member.html.twig' with {
+    'member': constant,
+    'type': 'constant',
+    'id': 'constant_' ~ constant.name,
+    'inherited': node is not namespace and constant.parent.name != node.name,
+    'summary': summary,
+    'signature': '',
+    'details': details
+} %}
