@@ -37,8 +37,9 @@
         {% block stylesheets %}
             <link href="https://cdn.joomla.org/template/css/template_4.0.10.min.css" rel="stylesheet" />
             <link href="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/css/fontawesome.min.css" rel="stylesheet" />
-            <link href="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/css/api.css" rel="stylesheet" />
             <link href="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/css/prism.min.css" rel="stylesheet" />
+            {# After prism.min.css: api.css adjusts the colours of the code #}
+            <link href="{{ project.settings.custom.assets ?? 'https://api.joomla.org' }}/css/api.css" rel="stylesheet" />
             <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;700&amp;display=swap" rel="stylesheet" crossorigin="anonymous" />
         {% endblock %}
         {% block javascripts %}
@@ -47,6 +48,7 @@
         {% endblock %}
     </head>
     <body class="site"{% if project.settings.custom['framework.url'] ?? '' %} data-framework-url="{{ project.settings.custom['framework.url'] }}"{% endif %}>
+        <a class="visually-hidden-focusable api-skip-link" href="{{ destinationPath|replace({'\\': '/'})|trim('/', 'left') }}#content">Skip to content</a>
         {% include 'base/joomla-header.html.twig' %}
 
         {% block header %}
@@ -57,13 +59,13 @@
                         <li class="nav-item"><a class="nav-link" href="https://api.joomla.org">Joomla! API Index</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ path('index.html') }}">{{ project.name }}</a></li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Charts</a>
+                            <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Charts</button>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="{{ path('graph_class.html') }}">Class hierarchy diagram</a></li>
                             </ul>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Reports</a>
+                            <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Reports</button>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="{{ path('deprecated.html') }}">Deprecated</a></li>
                                 <li><a class="dropdown-item" href="{{ path('errors.html') }}">Errors</a></li>
@@ -73,8 +75,9 @@
                     </ul>
                     <form class="api-search" id="api-search" role="search" data-index="{{ path('search-index.js') }}" hidden>
                         <label for="api-search-query" class="visually-hidden">Search the API</label>
-                        <input type="search" id="api-search-query" class="form-control api-search__input" placeholder="Search classes, interfaces, …" autocomplete="off" aria-controls="api-search-results" aria-autocomplete="list" aria-expanded="false">
-                        <ul class="api-search__results dropdown-menu" id="api-search-results" role="listbox"></ul>
+                        <input type="search" id="api-search-query" class="form-control api-search__input" role="combobox" placeholder="Search classes, interfaces, …" autocomplete="off" aria-controls="api-search-results" aria-autocomplete="list" aria-expanded="false">
+                        <ul class="api-search__results dropdown-menu" id="api-search-results" role="listbox" aria-label="Search results"></ul>
+                        <div class="visually-hidden" id="api-search-status" role="status"></div>
                     </form>
                 </div>
             </div>

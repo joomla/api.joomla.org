@@ -7,7 +7,8 @@
 
 {% block content %}
     <div class="row">
-        <main class="col-12">
+        <main id="content" tabindex="-1" class="col-12">
+            <h1 class="h3">Class hierarchy diagram</h1>
             <div class="class-graph__toolbar">
                 <form class="class-graph__search d-flex flex-wrap align-items-center gap-2" id="class-graph-search" role="search">
                     <label for="class-graph-query">Find</label>
@@ -17,14 +18,14 @@
                     <span class="class-graph__message" id="class-graph-message" aria-live="polite"></span>
                 </form>
                 <div class="btn-group class-graph__controls" role="group" aria-label="Zoom">
-                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-in" title="Zoom in">+</button>
-                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-out" title="Zoom out">&minus;</button>
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+                    <button type="button" class="btn btn-outline-primary" data-graph-action="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
                     <button type="button" class="btn btn-outline-primary" data-graph-action="actual-size" title="Show at 100%, starting top left">100%</button>
                     <button type="button" class="btn btn-outline-primary" data-graph-action="fit" title="Show the whole diagram">Fit</button>
                 </div>
             </div>
             <div class="card card-body">
-                <object id="class-graph" class="class-graph" type="image/svg+xml" data="{{ path('classes.svg') }}" width="100%">
+                <object id="class-graph" class="class-graph" type="image/svg+xml" data="{{ path('classes.svg') }}" width="100%" aria-label="Class hierarchy diagram of {{ project.name }}">
                     <a href="{{ path('classes.svg') }}">Class hierarchy diagram</a>
                 </object>
             </div>

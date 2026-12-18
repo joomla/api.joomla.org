@@ -26,7 +26,7 @@
             {{ navigation.render(node) }}
         </div>
 
-        <main class="col-lg-9 api-page__main namespace">
+        <main id="content" tabindex="-1" class="col-lg-9 api-page__main namespace">
             {{ navigation.breadcrumb(node) }}
             <h1 class="element__header">{{ node.FullyQualifiedStructuralElementName|trim('\\', 'left') }}</h1>
 

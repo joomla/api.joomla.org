@@ -46,6 +46,7 @@
         </script>
     </head>
     <body class="site">
+        <a class="visually-hidden-focusable api-skip-link" href="#content">Skip to content</a>
         <!-- Google Tag Manager -->
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NDWJB8" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NDWJB8');</script>
@@ -192,10 +193,12 @@
 
         <div class="body">
             <div class="container-xxl">
-                <div class="alert alert-info">
-                    <h1 class="h4">Documentation Archived</h1>
-                    <p>The API documentation for Joomla! 1.5, Joomla! Platform 11.4, and Joomla! Platform 12.1, has been archived and is no longer available.</p>
-                </div>
+                <main id="content" tabindex="-1">
+                    <div class="alert alert-info">
+                        <h1 class="h4">Documentation Archived</h1>
+                        <p>The API documentation for Joomla! 1.5, Joomla! Platform 11.4, and Joomla! Platform 12.1, has been archived and is no longer available.</p>
+                    </div>
+                </main>
             </div>
         </div>
 
@@ -220,7 +223,7 @@
 </div>
 
 <div class="footer-menu">
-	<nav class="navbar navbar-expand">
+	<nav class="navbar navbar-expand" aria-label="Joomla! websites">
 		<div class="container-fluid">
 			<ul class="navbar-nav mx-auto flex-wrap">
 				<li class="nav-item"><a class="nav-link" href="https://www.joomla.org"><span>Home</span></a></li>
@@ -236,7 +239,7 @@
 		</div>
 	</nav>
 
-	<nav class="navbar navbar-expand">
+	<nav class="navbar navbar-expand" aria-label="Legal and help">
 		<div class="container-fluid">
 			<ul class="navbar-nav mx-auto flex-wrap">
 				<li class="nav-item"><a class="nav-link" href="https://www.joomla.org/accessibility-statement.html">Accessibility Statement</a></li>

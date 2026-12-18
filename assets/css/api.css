@@ -26,6 +26,43 @@ html {
 }
 
 /*
+ * Keyboard use: the skip link and a visible focus
+ */
+
+.api-skip-link:focus {
+    position: fixed !important;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1100;
+    padding: .5rem 1rem;
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    border: 2px solid var(--bs-link-color);
+    border-radius: .375rem;
+}
+
+/* The target of the skip link only gets the focus to move on from there */
+#content:focus {
+    outline: none;
+}
+
+.navigation .btn:focus-visible,
+.subnav .nav-link:focus-visible,
+.api-search__input:focus-visible,
+.api-nav a:focus-visible,
+.api-nav summary:focus-visible,
+.api-members a:focus-visible,
+.api-report-nav a:focus-visible,
+.breadcrumb a:focus-visible,
+.element__link:focus-visible,
+.node__toggle:focus-visible,
+.permalink:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+    border-radius: .25rem;
+}
+
+/*
  * Sub navigation: the documentation menu
  */
 
@@ -206,19 +243,55 @@ html {
 }
 
 .api-nav ul ul {
-    margin-left: .9em;
-    padding-left: .5em;
+    margin-left: -.8rem;
+    padding-left: 0;
     border-left: 1px solid var(--api-border);
 }
 
-.api-nav details details > summary {
+/* Each entry is at least 24px high; the toggle of a namespace sits at the left of its link */
+.api-nav__tree li {
+    position: relative;
+    padding-left: 1.4rem;
+}
+
+.api-nav__tree summary {
+    position: absolute;
+    top: 0;
+    left: -.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--api-muted);
+    list-style: none;
     cursor: pointer;
+}
+
+.api-nav__tree summary::-webkit-details-marker {
+    display: none;
+}
+
+.api-nav__tree summary::before {
+    content: "\25B8";
+    transition: transform .15s;
+}
+
+.api-nav__tree details[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .api-nav summary::before {
+        transition: none;
+    }
 }
 
 .api-nav a {
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
+    line-height: 1.5rem;
     color: var(--bs-body-color);
     text-decoration: none;
     text-overflow: ellipsis;
@@ -235,10 +308,7 @@ html {
     color: var(--api-link-active);
 }
 
-.api-nav li:not(:has(> details)) {
-    padding-left: 1em;
-}
-
+/* The letters only mark the type for the eye; screen readers skip them (the alternative text after "/") */
 .api-nav__element a::before {
     display: inline-block;
     width: 1.3em;
@@ -246,17 +316,25 @@ html {
     font-weight: 700;
     color: var(--api-muted);
     content: "C";
+    content: "C" / "";
 }
 
-.api-nav__element--interface a::before { content: "I"; }
-.api-nav__element--trait a::before { content: "T"; }
-.api-nav__element--enum a::before { content: "E"; }
+.api-nav__element--interface a::before { content: "I"; content: "I" / ""; }
+.api-nav__element--trait a::before { content: "T"; content: "T" / ""; }
+.api-nav__element--enum a::before { content: "E"; content: "E" / ""; }
 
 /* Report navigation */
 
 .api-report-nav {
     font-size: .8125rem;
     word-wrap: break-word;
+}
+
+/* Links in lists are at least 24px high */
+.api-report-nav a,
+.api-members a {
+    display: inline-block;
+    padding: .2rem 0;
 }
 
 .api-report-nav a {
@@ -296,6 +374,11 @@ html {
     overflow-wrap: anywhere;
 }
 
+/* The default link colour is too light on the grey background */
+.breadcrumb a {
+    color: var(--bs-link-hover-color);
+}
+
 /*
  * Class, interface, trait and enum pages
  */
@@ -321,6 +404,7 @@ html {
 
 .element__link {
     display: inline-block;
+    padding: 3px;
     line-height: 1;
     color: var(--api-muted);
 }
@@ -349,6 +433,17 @@ html {
 
 .badges .badge {
     font-weight: 600;
+}
+
+/* Visibility in words, framed in the colour of the member */
+.badge--protected,
+.badge--private {
+    color: var(--bs-body-color);
+    border: 1px solid var(--api-visibility-protected);
+}
+
+.badge--private {
+    border-color: var(--api-visibility-private);
 }
 
 .element__summary {
@@ -442,6 +537,16 @@ html {
 .node--visibility-public .node__header { border-bottom-color: var(--api-visibility-public); }
 .node--visibility-protected .node__header { border-bottom-color: var(--api-visibility-protected); }
 .node--visibility-private .node__header { border-bottom-color: var(--api-visibility-private); }
+
+/* The name of a member with details is the button that opens them */
+.node__toggle {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+}
 
 .node__summary > p:last-child {
     margin-bottom: .5rem;
@@ -563,11 +668,52 @@ html {
 }
 
 .class-graph__message {
-    color: #b94a48;
+    color: var(--bs-danger-text-emphasis);
 }
 
-/* Code */
+/*
+ * Code: the colours of the Prism theme with a contrast of at least 4.5:1 (WCAG AA), light and dark
+ */
 
 pre code {
     border: none;
+}
+
+code[class*="language-"],
+pre[class*="language-"] {
+    text-shadow: none;
+}
+
+.token.namespace {
+    opacity: 1;
+}
+
+.token.cdata, .token.comment, .token.doctype, .token.prolog { color: #5c6773; }
+.token.punctuation { color: #5e5e5e; }
+.token.boolean, .token.constant, .token.deleted, .token.number, .token.property, .token.symbol, .token.tag { color: #990055; }
+.token.attr-name, .token.builtin, .token.char, .token.inserted, .token.selector, .token.string { color: #3f7000; }
+.token.entity, .token.operator, .token.url { color: #7a5428; background: none; }
+.token.atrule, .token.attr-value, .token.keyword { color: #00668f; }
+.token.class-name, .token.function { color: #b5203f; }
+.token.important, .token.regex, .token.variable { color: #8a4b00; }
+
+@media (prefers-color-scheme: dark) {
+    :not(pre) > code[class*="language-"],
+    pre[class*="language-"] {
+        background: var(--bs-tertiary-bg);
+    }
+
+    code[class*="language-"],
+    pre[class*="language-"] {
+        color: var(--bs-body-color);
+    }
+
+    .token.cdata, .token.comment, .token.doctype, .token.prolog { color: #9aa5b1; }
+    .token.punctuation { color: #b8bec4; }
+    .token.boolean, .token.constant, .token.deleted, .token.number, .token.property, .token.symbol, .token.tag { color: #f07ab0; }
+    .token.attr-name, .token.builtin, .token.char, .token.inserted, .token.selector, .token.string { color: #a5d46a; }
+    .token.entity, .token.operator, .token.url { color: #e0b380; }
+    .token.atrule, .token.attr-value, .token.keyword { color: #6cc4f0; }
+    .token.class-name, .token.function { color: #ff8fa3; }
+    .token.important, .token.regex, .token.variable { color: #ffb454; }
 }

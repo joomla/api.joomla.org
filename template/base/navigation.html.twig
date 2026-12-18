@@ -11,8 +11,9 @@
     {% set elements = namespace.interfaces.merge(namespace.classes).merge(namespace.traits).merge(namespace.enums) %}
     <li class="api-nav__namespace{{ isCurrent ? ' api-nav__namespace--current' }}">
         {% if namespace.children|length > 0 or (isCurrent and elements|length > 0) %}
+            <a href="{{ link(namespace) }}"{{ isCurrent and current is null ? ' aria-current="page"' }}>{{ namespace.name }}</a>
             <details{{ isOpen or isCurrent ? ' open' }}>
-                <summary><a href="{{ link(namespace) }}"{{ isCurrent and current is null ? ' aria-current="page"' }}>{{ namespace.name }}</a></summary>
+                <summary><span class="visually-hidden">Contents of {{ namespace.name }}</span></summary>
                 <ul>
                     {% for child in namespace.children|sort_asc %}
                         {{ self.namespaceTree(child, openPath, currentNamespace, current, depth + 1) }}

@@ -5,10 +5,14 @@
  #}
 {% import 'base/macros.html.twig' as macros %}
 {% set hasDetails = details|trim is not empty %}
-<div class="element__node node--{{ type }} node--visibility-{{ (member.visibility ~ '') ?: 'public' }}{{ inherited ? ' node--inherited' }}{{ hasDetails ? ' node--clickable' }}" id="{{ id }}"{% if hasDetails %} data-bs-toggle="collapse" data-bs-target="#{{ id }} > .collapse" aria-expanded="false"{% endif %}>
+<div class="element__node node--{{ type }} node--visibility-{{ (member.visibility ~ '') ?: 'public' }}{{ inherited ? ' node--inherited' }}{{ hasDetails ? ' node--clickable' }}" id="{{ id }}">
     <h3 class="node__header">
-        <span class="node__name">{{ member.name }}</span>
-        {{ macros.permalink(node, id) }}
+        {% if hasDetails %}
+            <button type="button" class="node__toggle" data-bs-toggle="collapse" data-bs-target="#{{ id }}-details" aria-controls="{{ id }}-details" aria-expanded="false"><span class="node__name">{{ member.name }}</span></button>
+        {% else %}
+            <span class="node__name">{{ member.name }}</span>
+        {% endif %}
+        {{ macros.permalink(node, id, member.name) }}
         {{ macros.badges(member, inherited) }}
     </h3>
     {% if summary|trim %}
@@ -16,6 +20,6 @@
     {% endif %}
     {{ signature }}
     {% if hasDetails %}
-        <div class="collapse">{{ details }}</div>
+        <div class="collapse" id="{{ id }}-details">{{ details }}</div>
     {% endif %}
 </div>

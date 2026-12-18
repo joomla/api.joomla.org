@@ -267,6 +267,8 @@
                 item.setAttribute('role', 'option');
                 item.id = 'api-search-result-' + index;
                 link.href = entry[3];
+                // The search field keeps the focus; the arrow keys choose a result
+                link.tabIndex = -1;
                 name.className = 'api-search__name';
                 name.textContent = entry[2] === 'f' ? entry[0] + '()' : entry[0];
                 type.className = 'api-search__type';
@@ -290,6 +292,22 @@
             var open = input.value.trim() !== '' && document.activeElement === input;
             list.classList.toggle('show', open);
             input.setAttribute('aria-expanded', open ? 'true' : 'false');
+            input.removeAttribute('aria-activedescendant');
+            announce(!open || !index ? '' : (results.length ? results.length + (results.length === 1 ? ' result' : ' results') : 'Nothing found'));
+        }
+
+        // Screen readers announce the number of results once the typing pauses
+        var status = document.getElementById('api-search-status');
+        var announceTimer;
+
+        function announce(text) {
+            window.clearTimeout(announceTimer);
+
+            if (status) {
+                announceTimer = window.setTimeout(function () {
+                    status.textContent = text;
+                }, 500);
+            }
         }
 
         function search() {
@@ -368,11 +386,12 @@
     function showMemberFromHash() {
         var id = decodeURIComponent(window.location.hash.slice(1));
         var member = id && document.getElementById(id);
-        var details = member && member.matches('[data-bs-toggle="collapse"]') && member.querySelector(':scope > .collapse');
+        var toggle = member && member.classList.contains('element__node') && member.querySelector('.node__toggle');
+        var details = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
 
         if (details) {
             details.classList.add('show');
-            member.setAttribute('aria-expanded', 'true');
+            toggle.setAttribute('aria-expanded', 'true');
         }
     }
 
@@ -673,14 +692,18 @@
         }
 
         var collapse = target.closest('[data-bs-toggle="collapse"]');
+        var card = !collapse && target.closest('.node--clickable');
 
-        // Member cards: links navigate, and clicks in the opened details or while selecting text don't close it
-        if (collapse && collapse.classList.contains('element__node')) {
-            var inDetails = target.closest('.collapse') && collapse.contains(target.closest('.collapse'));
+        // A click anywhere on a member card works like its button; links navigate, and clicks in the
+        // opened details or while selecting text don't close it
+        if (card) {
+            var details = target.closest('.collapse');
 
-            if (target.closest('a') || inDetails || String(window.getSelection()).trim() !== '') {
+            if (target.closest('a, button, summary') || (details && card.contains(details)) || String(window.getSelection()).trim() !== '') {
                 return;
             }
+
+            collapse = card.querySelector('.node__toggle');
         }
 
         if (collapse) {

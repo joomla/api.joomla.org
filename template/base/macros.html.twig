@@ -33,6 +33,9 @@
  #}
 {% macro badges(element, inherited) %}
     {%- set badges -%}
+        {#- Visibility is also shown by the colour of a member; the badge says it in words -#}
+        {%- set visibility = (element.visibility ?? '') ~ '' -%}
+        {%- if visibility in ['protected', 'private'] %}<span class="badge badge--{{ visibility }}">{{ visibility }}</span>{% endif -%}
         {%- if inherited %}<span class="badge text-bg-light">inherited</span>{% endif -%}
         {%- if element.static %}<span class="badge text-bg-secondary">static</span>{% endif -%}
         {%- if element.final %}<span class="badge text-bg-secondary">final</span>{% endif -%}
@@ -120,6 +123,6 @@
 {% endmacro %}
 
 {# Permalink to a member of the current page #}
-{% macro permalink(node, anchor) %}
-    <a class="permalink" href="{{ link(node) }}#{{ anchor }}" title="Permalink" aria-label="Permalink">#</a>
+{% macro permalink(node, anchor, name) %}
+    <a class="permalink" href="{{ link(node) }}#{{ anchor }}" title="Permalink" aria-label="Permalink to {{ name }}">#</a>
 {% endmacro %}
