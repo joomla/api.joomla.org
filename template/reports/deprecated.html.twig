@@ -17,7 +17,7 @@
                         {% if element.file.path != previousPath %}
                             <li><a href="#{{ element.file.path }}"><i class="icon-file"></i> {{ element.file.path }}</a></li>
                         {% endif %}
-                        {% set errorCount = errorCount + element.tags.deprecated.count %}
+                        {% set errorCount = errorCount + element.deprecations|length %}
                         {% if fileCounts[element.file.path] is not defined %}
                             {% set fileCounts = fileCounts|merge({(element.file.path): 0}) %}
                         {% endif %}
@@ -56,11 +56,11 @@
                                     </thead>
                         {% endif %}
                                 <tbody>
-                                    {% for tag in element.tags.deprecated %}
+                                    {% for deprecation in element.deprecations %}
                                         <tr>
                                             <th scope="row">{{ element.fullyQualifiedStructuralElementName }}</th>
                                             <td>{{ element.line }}</td>
-                                            <td>{{ (tag.version ~ ' ' ~ tag.description)|markdown|raw }}</td>
+                                            <td>{{ (deprecation.version|trim('\'"') ~ ' ' ~ (deprecation.description|description))|markdown|raw }}</td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>

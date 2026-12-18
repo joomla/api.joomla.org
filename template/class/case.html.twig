@@ -7,7 +7,7 @@
         {{ case.summary|markdown|raw }}
     {% endif %}
 
-    {% if case.tags.deprecated is defined %}
+    {% if case.deprecated %}
         <div class="pull-right">
             <span class="label label-important">deprecated</span>
         </div>
@@ -17,7 +17,7 @@
         {% include 'class/attributes.html.twig' with {'node': case} %}
 
         {% if case.description %}
-            <div class="node__description">{{ case.description|markdown|raw }}</div>
+            <div class="node__description">{{ case.description|description|markdown|raw }}</div>
         {% endif %}
 
         {% if case.value %}
@@ -31,7 +31,7 @@
             </table>
         {% endif %}
 
-        {% if case.tags|length > 0 %}
+        {% if case.tags|length > 0 or case.deprecated %}
             <table class="table table-condensed">
                 <tbody>
                     {% for tagList in case.tags %}
@@ -49,7 +49,7 @@
                                                 {% if tag.name == 'since' %}
                                                     {{ tag.version|markdown|raw }}
                                                 {% elseif tag.name == 'deprecated' %}
-                                                    {{ (tag.version ~ ' ' ~ tag.description)|markdown|raw }}
+                                                    {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
                                                 {% elseif tag.name == 'see' %}
                                                     {% if tag.reference|slice(0, 4) == 'http' %}
                                                         {{ tag.reference|markdown|raw }}
@@ -57,7 +57,7 @@
                                                         {{ tag.reference|route|raw }}
                                                     {% endif %}
                                                 {% else %}
-                                                    {{ tag.description|markdown|raw }}
+                                                    {{ tag.description|description|markdown|raw }}
                                                 {% endif %}
                                             {% endfor %}
                                         </td>
@@ -66,6 +66,7 @@
                             {% endif %}
                         {% endif %}
                     {% endfor %}
+                    {% include 'class/deprecations.html.twig' with {'node': case} %}
                 </tbody>
             </table>
         {% endif %}

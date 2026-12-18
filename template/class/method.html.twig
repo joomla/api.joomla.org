@@ -7,16 +7,16 @@
         {{ method.summary|markdown|raw }}
     {% endif %}
 
-    <pre><code class="language-php">{{ method.name }}({% for argument in method.arguments %}{{ argument.type ? argument.type ~ ' ' }}{{ argument.byReference ? '&' }}${{ argument.name }}{{ argument.default ? ' = ' ~ argument.default }}{% if not loop.last %}, {% endif %}{% endfor %}){{ method.response.type ? ': ' ~ method.response.type }}</code></pre>
+    <pre><code class="language-php">{{ method.hasReturnByReference ? '&' }}{{ method.name }}({% for argument in method.arguments %}{{ argument.type ? argument.type ~ ' ' }}{{ argument.byReference ? '&' }}{{ argument.isVariadic ? '...' }}${{ argument.name }}{{ argument.default ? ' = ' ~ argument.default }}{% if not loop.last %}, {% endif %}{% endfor %}){{ method.response.type ? ': ' ~ method.response.type }}</code></pre>
 
-    {% if (method.parent.name != node.name) or method.static or method.final or method.abstract or (method.tags.api is defined) or (method.tags.deprecated is defined) %}
+    {% if (method.parent.name != node.name) or method.static or method.final or method.abstract or (method.tags.api is defined) or method.deprecated %}
         <div class="pull-right">
             {% if method.parent.name != node.name %}<span class="label">inherited</span>{% endif %}
             {% if method.static %}<span class="label">static</span>{% endif %}
             {% if method.final %}<span class="label">final</span>{% endif %}
             {% if method.abstract %}<span class="label">abstract</span>{% endif %}
             {% if method.tags.api is defined %}<span class="label label-info">api</span>{% endif %}
-            {% if method.tags.deprecated is defined %}<span class="label label-important">deprecated</span>{% endif %}
+            {% if method.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
         </div>
     {% endif %}
 
