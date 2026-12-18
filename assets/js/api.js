@@ -128,6 +128,190 @@
     }
 
     /*
+     * API search: the template writes all elements to search-index.js as [name, FQSEN, type, URL];
+     * it is loaded the first time the search field gets focus.
+     */
+    var SEARCH_TYPES = {
+        n: {label: 'namespace', weight: 0},
+        c: {label: 'class', weight: 0},
+        i: {label: 'interface', weight: 0},
+        t: {label: 'trait', weight: 0},
+        e: {label: 'enum', weight: 0},
+        f: {label: 'function', weight: 1}
+    };
+    var SEARCH_LIMIT = 20;
+
+    /*
+     * Loads a search-index.js (of this or another documentation) and passes its entries to the callback.
+     */
+    function loadIndex(url, callback) {
+        var script = document.createElement('script');
+
+        script.src = url;
+        script.onload = function () {
+            callback((window.apiSearchIndexes || {})[script.src] || []);
+        };
+        document.head.appendChild(script);
+    }
+
+    function initSearch() {
+        var form = document.getElementById('api-search');
+        var input = form && form.querySelector('.api-search__input');
+        var list = form && form.querySelector('.api-search__results');
+
+        if (!input || !list) {
+            return;
+        }
+
+        var index = null;
+        var loading = false;
+        var results = [];
+        var active = -1;
+
+        form.hidden = false;
+
+        function load() {
+            if (index || loading) {
+                return;
+            }
+
+            loading = true;
+            loadIndex(form.getAttribute('data-index'), function (entries) {
+                index = entries;
+                search();
+            });
+        }
+
+        function score(entry, needle, words) {
+            var name = entry[0].toLowerCase();
+            var fqsen = entry[1].toLowerCase();
+            var base;
+
+            if (name === needle) {
+                base = 0;
+            } else if (name.indexOf(needle) === 0) {
+                base = 10;
+            } else if (name.indexOf(needle) !== -1) {
+                base = 20;
+            } else if (words.every(function (word) { return fqsen.indexOf(word) !== -1; })) {
+                base = 30;
+            } else {
+                return -1;
+            }
+
+            return base + SEARCH_TYPES[entry[2]].weight * 3 + Math.min(fqsen.length / 40, 2);
+        }
+
+        function render() {
+            list.innerHTML = '';
+            active = -1;
+
+            results.forEach(function (entry, index) {
+                var item = document.createElement('li');
+                var link = document.createElement('a');
+                var name = document.createElement('span');
+                var type = document.createElement('span');
+                var fqsen = document.createElement('span');
+
+                item.setAttribute('role', 'option');
+                item.id = 'api-search-result-' + index;
+                link.href = entry[3];
+                name.className = 'api-search__name';
+                name.textContent = entry[2] === 'f' ? entry[0] + '()' : entry[0];
+                type.className = 'api-search__type';
+                type.textContent = SEARCH_TYPES[entry[2]].label;
+                fqsen.className = 'api-search__fqsen';
+                fqsen.textContent = entry[1];
+                link.appendChild(name);
+                link.appendChild(type);
+                link.appendChild(fqsen);
+                item.appendChild(link);
+                list.appendChild(item);
+            });
+
+            if (!results.length && input.value.trim()) {
+                var empty = document.createElement('li');
+                empty.className = 'api-search__empty';
+                empty.textContent = index ? 'Nothing found' : 'Loading …';
+                list.appendChild(empty);
+            }
+
+            var open = input.value.trim() !== '' && document.activeElement === input;
+            list.classList.toggle('show', open);
+            input.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function search() {
+            var needle = input.value.trim().toLowerCase().replace(/^\\+/, '').replace(/\(\)$/, '');
+            var words = needle.split(/[\s\\:]+/).filter(Boolean);
+
+            results = [];
+
+            if (needle && index) {
+                results = index
+                    .map(function (entry) { return [score(entry, needle, words), entry]; })
+                    .filter(function (pair) { return pair[0] >= 0; })
+                    .sort(function (a, b) { return a[0] - b[0] || a[1][1].localeCompare(b[1][1]); })
+                    .slice(0, SEARCH_LIMIT)
+                    .map(function (pair) { return pair[1]; });
+            }
+
+            render();
+        }
+
+        function setActive(index) {
+            var items = list.querySelectorAll('[role="option"]');
+
+            if (!items.length) {
+                return;
+            }
+
+            active = (index + items.length) % items.length;
+            Array.prototype.forEach.call(items, function (item, i) {
+                item.classList.toggle('active', i === active);
+            });
+            input.setAttribute('aria-activedescendant', items[active].id);
+            items[active].scrollIntoView({block: 'nearest'});
+        }
+
+        input.addEventListener('focus', function () {
+            load();
+            render();
+        });
+        input.addEventListener('input', search);
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                setActive(active + (event.key === 'ArrowDown' ? 1 : -1));
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                var link = list.querySelectorAll('[role="option"] a')[active < 0 ? 0 : active];
+
+                if (link) {
+                    window.location.href = link.href;
+                }
+            } else if (event.key === 'Escape') {
+                input.value = '';
+                search();
+            }
+        });
+        input.addEventListener('blur', function () {
+            // Give clicks on a result time to follow the link
+            window.setTimeout(render, 200);
+        });
+
+        // "/" focuses the search, like on GitHub and many documentation sites
+        document.addEventListener('keydown', function (event) {
+            var target = event.target;
+
+            if (event.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && !target.isContentEditable) {
+                event.preventDefault();
+                input.focus();
+            }
+        });
+    }
+
+    /*
      * Permalinks: open the member named in the URL fragment (#method_getInstance).
      */
     function showMemberFromHash() {
@@ -463,6 +647,7 @@
     function init() {
         applyTypeFilter();
         initStickyNavigation();
+        initSearch();
         initNavigation();
         showMemberFromHash();
         window.addEventListener('hashchange', showMemberFromHash);

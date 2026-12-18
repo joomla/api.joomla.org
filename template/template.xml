@@ -30,5 +30,6 @@
     <transformation writer="twig" source="templates/joomla/reports/deprecated.html.twig" artifact="deprecated.html"/>
     <transformation writer="twig" source="templates/joomla/graphs/class.html.twig" artifact="graph_class.html"/>
     <transformation writer="twig" source="templates/joomla/graphs/classes.dot.twig" artifact="classes.dot"/>
+    <transformation writer="twig" source="templates/joomla/search-index.js.twig" artifact="search-index.js"/>
   </transformations>
 </template>
