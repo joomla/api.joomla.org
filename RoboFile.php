@@ -108,7 +108,13 @@ class RoboFile extends Tasks
 	 */
 	private function newestRelease(string $dir, int $version): ?string
 	{
-		exec('git -C ' . escapeshellarg($dir) . ' for-each-ref --sort=-creatordate --format=%(refname:short) refs/tags', $tags);
+		// The format is quoted: sh (in CI) reads unquoted parentheses as shell syntax
+		exec('git -C ' . escapeshellarg($dir) . ' for-each-ref --sort=-creatordate ' . escapeshellarg('--format=%(refname:short)') . ' refs/tags', $tags, $result);
+
+		if ($result !== 0)
+		{
+			throw new \RuntimeException('Could not list the tags of ' . $dir);
+		}
 
 		foreach ($tags as $tag)
 		{
