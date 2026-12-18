@@ -476,6 +476,11 @@ html {
     color: var(--api-link-active);
 }
 
+/* Links to the framework documentation, added by api.js */
+.framework-link abbr {
+    text-decoration: none;
+}
+
 /*
  * Namespace pages and index
  */

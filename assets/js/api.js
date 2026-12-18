@@ -154,6 +154,57 @@
         document.head.appendChild(script);
     }
 
+    /*
+     * The CMS documentation links the classes of the Joomla Framework to the framework documentation
+     * (data-framework-url on <body>). phpDocumentor shows types it doesn't know as <abbr title="\FQSEN">;
+     * those that exist in the framework documentation become links.
+     */
+    function initFrameworkLinks() {
+        var base = document.body.getAttribute('data-framework-url');
+        var types = [];
+
+        if (!base) {
+            return;
+        }
+
+        each('abbr[title]', function (abbr) {
+            var name = abbr.getAttribute('title').replace(/^\\/, '');
+
+            if (/^Joomla\\/.test(name) && !/^Joomla\\CMS\\/.test(name) && !abbr.closest('a')) {
+                types.push([abbr, name]);
+            }
+        });
+
+        if (!types.length) {
+            return;
+        }
+
+        base = new URL(base, document.baseURI).href.replace(/\/?$/, '/');
+
+        loadIndex(base + 'search-index.js', function (entries) {
+            var urls = {};
+
+            entries.forEach(function (entry) {
+                urls[entry[1]] = entry[3];
+            });
+
+            types.forEach(function (type) {
+                var url = urls[type[1]];
+
+                if (!url) {
+                    return;
+                }
+
+                var link = document.createElement('a');
+                link.href = base + url;
+                link.className = 'framework-link';
+                link.title = type[1] + ' (Joomla Framework)';
+                type[0].parentNode.insertBefore(link, type[0]);
+                link.appendChild(type[0]);
+            });
+        });
+    }
+
     function initSearch() {
         var form = document.getElementById('api-search');
         var input = form && form.querySelector('.api-search__input');
@@ -648,6 +699,7 @@
         applyTypeFilter();
         initStickyNavigation();
         initSearch();
+        initFrameworkLinks();
         initNavigation();
         showMemberFromHash();
         window.addEventListener('hashchange', showMemberFromHash);

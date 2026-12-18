@@ -1,4 +1,5 @@
-{#- Search index for js/api.js: [name, FQSEN, type, URL] per element, keyed by the URL of this file -#}
+{#- Search index for js/api.js: [name, FQSEN, type, URL] per element, keyed by the URL of this file
+    (the CMS documentation also loads the index of the framework documentation) -#}
 (window.apiSearchIndexes=window.apiSearchIndexes||{})[document.currentScript.src]=[
 {%- for namespace in project.indexes.namespaces|filter(n => (n.fullyQualifiedStructuralElementName ~ '') != '\\') -%}
 ["{{ namespace.name|e('js') }}","{{ (namespace.fullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|e('js') }}","n","{{ link(namespace)|e('js') }}"],
