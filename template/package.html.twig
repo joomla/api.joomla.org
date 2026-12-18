@@ -26,7 +26,7 @@
             {{ navigation.render(null) }}
         </div>
 
-        <main class="col-lg-9 api-page__main">
+        <main id="content" tabindex="-1" class="col-lg-9 api-page__main">
             <h1 class="element__header">Package {{ node.name }}</h1>
 
             {% if node.children|length > 0 %}
