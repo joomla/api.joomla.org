@@ -32,8 +32,9 @@ class RoboFile extends Tasks
 	 * Checks out the framework packages of a major version (--fw) at their newest release.
 	 *
 	 * A package belongs to a version when packages.yml lists the version under "versions". Missing
-	 * repositories are cloned into repos/<package>. The source folders are written to
-	 * repos/framework-sources.txt (one folder per line) for phpDocumentor.
+	 * repositories are cloned into repos/<package>. The source folders and the checked out tags are
+	 * written to repos/framework-sources.txt (one folder per line) and repos/framework-refs.txt
+	 * ("package:tag,..." for the source links of the template).
 	 */
 	public function reposCheckout(ConsoleIO $io, $opts = ['fw' => '2'])
 	{
@@ -47,6 +48,7 @@ class RoboFile extends Tasks
 		}
 
 		$sources = [];
+		$refs    = [];
 
 		foreach ($this->config['packages'] as $name => $package)
 		{
@@ -92,9 +94,11 @@ class RoboFile extends Tasks
 			$this->say($name . ': ' . $tag);
 
 			$sources[] = 'repos/' . $name . '/src';
+			$refs[]    = $name . ':' . $tag;
 		}
 
 		file_put_contents(__DIR__ . '/repos/framework-sources.txt', implode("\n", $sources));
+		file_put_contents(__DIR__ . '/repos/framework-refs.txt', implode(',', $refs));
 
 		$this->say('Repos have been checked out.');
 	}
@@ -129,6 +133,8 @@ class RoboFile extends Tasks
 			$command .= ' -d ./' . $source;
 		}
 
-		$this->_exec($command . ' -t ./build/framework-' . $opts['fw'] . '/ --template ./template/ --title "Joomla! Framework ' . $opts['fw'] . '.x API" -i ./repos/string/src/phputf8 --defaultpackagename "Joomla Framework"');
+		$this->_exec($command . ' -t ./build/framework-' . $opts['fw'] . '/ --template ./template/ --title "Joomla! Framework ' . $opts['fw'] . '.x API" -i ./repos/string/src/phputf8 --defaultpackagename "Joomla Framework"'
+			. ' --setting="source.url=https://github.com/joomla-framework/{repo}/blob/{ref}/{path}"'
+			. ' --setting="source.refs=' . file_get_contents(__DIR__ . '/repos/framework-refs.txt') . '"');
 	}
 }

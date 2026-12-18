@@ -8,6 +8,7 @@
 <div class="element__node node--{{ type }} node--visibility-{{ (member.visibility ~ '') ?: 'public' }}{{ inherited ? ' node--inherited' }}{{ hasDetails ? ' node--clickable' }}" id="{{ id }}"{% if hasDetails %} data-bs-toggle="collapse" data-bs-target="#{{ id }} > .collapse" aria-expanded="false"{% endif %}>
     <h3 class="node__header">
         <span class="node__name">{{ member.name }}</span>
+        {{ macros.permalink(node, id) }}
         {{ macros.badges(member, inherited) }}
     </h3>
     {% if summary|trim %}

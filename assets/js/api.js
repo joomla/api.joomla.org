@@ -128,6 +128,20 @@
     }
 
     /*
+     * Permalinks: open the member named in the URL fragment (#method_getInstance).
+     */
+    function showMemberFromHash() {
+        var id = decodeURIComponent(window.location.hash.slice(1));
+        var member = id && document.getElementById(id);
+        var details = member && member.matches('[data-bs-toggle="collapse"]') && member.querySelector(':scope > .collapse');
+
+        if (details) {
+            details.classList.add('show');
+            member.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    /*
      * Namespace tree: scroll the current entry into view.
      */
     function initNavigation() {
@@ -450,6 +464,8 @@
         applyTypeFilter();
         initStickyNavigation();
         initNavigation();
+        showMemberFromHash();
+        window.addEventListener('hashchange', showMemberFromHash);
         highlightCode();
         initClassGraph();
     }
