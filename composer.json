@@ -7,7 +7,7 @@
         "php": "^8.2"
     },
     "require-dev": {
-        "consolidation/robo": "~5.1.1"
+        "consolidation/robo": "^5.2.4"
     },
     "config": {
         "platform": {

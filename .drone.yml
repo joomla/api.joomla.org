@@ -58,14 +58,14 @@ steps:
     image: debian:stable-slim
     commands:
       - |
-        if [ $JVERSION > 0 ]; then
+        if [ -n "$JVERSION" ]; then
         exit 0
         fi
       - echo 'JVERSION parameter is missing.'
       - exit 1
 
   - name: prepare
-    image: joomlaprojects/docker-images:php7.4
+    image: joomlaprojects/docker-images:php8.2
     commands:
       - composer install
       - git config --global advice.detachedHead false
@@ -93,7 +93,7 @@ steps:
       - |
         if [ "$JTYPE" = "cms" ]; then
         export MINORVERSION=${JVERSION%.*}
-        export MAJORVERSION=${JVERSION:0:1}
+        export MAJORVERSION=${JVERSION%%.*}
         phpdoc -d "./repos/joomla-cms/libraries/src" -t "./build/cms-$MAJORVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! CMS $MINORVERSION.x API" --defaultpackagename "Joomla CMS"
         fi
 
@@ -130,14 +130,17 @@ steps:
       - |
         if [ "$JTYPE" = "framework" ]; then
         rclone sync ./build/framework-$JVERSION/ api:/home/api/public_html/framework-$JVERSION/ -v
+        export MESSAGE="API Build for [Joomla! Framework $JVERSION.x](https://api.joomla.org/framework-$JVERSION) successfully built."
         fi
       - |
         if [ "$JTYPE" = "cms" ]; then
         export MINORVERSION=${JVERSION%.*}
-        export MAJORVERSION=${JVERSION:0:1}
+        export MAJORVERSION=${JVERSION%%.*}
         rclone sync ./build/cms-$MAJORVERSION/ api:/home/api/public_html/cms-$MAJORVERSION/ -v
+        export MESSAGE="API Build for [Joomla! CMS $MINORVERSION](https://api.joomla.org/cms-$MAJORVERSION) successfully built."
         fi
-      - curl -i -X POST -H 'Content-Type:application/json' -d '{"text":"API Build for [Joomla ${MINORVERSION}](https://api.joomla.org/cms-${MAJORVERSION}) successfully built."}' $MATTERMOST_NIGHTLY_HOOK
+      - |
+        curl -i -X POST -H 'Content-Type: application/json' -d "{\"text\":\"$MESSAGE\"}" $MATTERMOST_NIGHTLY_HOOK
 
 volumes:
   - name: phpdocumentor-cache
@@ -152,6 +155,6 @@ trigger:
 
 ---
 kind: signature
-hmac: ec74bcbac90172084f0eb242f1188d77e745ec414dd2b06a6501d56fdb6fa88c
+hmac: 371831746e31fa2385fac5cd333bac59fe1f8120490968665e01c1dcbd9907d6
 
 ...
