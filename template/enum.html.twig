@@ -8,18 +8,18 @@
 {% endblock %}
 
 {% block content %}
-    <div class="row-fluid">
-        <aside class="span5">
+    <div class="row">
+        <aside class="col-lg-4 api-page__navigation">
             {{ block('sidebar') }}
         </aside>
 
-        <main class="span7">
+        <main class="col-lg-8">
             <div class="element element--enum">
                 {% include 'class/base.element.html.twig' with {'node': node, 'type': 'enum'} %}
             </div>
             <ul class="breadcrumb">
                 {{ macros.buildBreadcrumb(node.namespace) }}
-                <li class="active"><span class="divider">\</span> {{ node.name }}</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ node.name }}</li>
             </ul>
         </main>
     </div>

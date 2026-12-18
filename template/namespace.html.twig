@@ -6,7 +6,7 @@
 
     {% if node.classes|length > 0 or node.interfaces|length > 0 or node.traits|length > 0 or node.enums|length > 0 or node.functions|length > 0 or node.constants|length > 0 %}
         <ul class="breadcrumb">
-            <li><a href="{{ path('index.html') }}"><i class="icon-grid-view-2"></i></a></li>
+            <li class="breadcrumb-item"><a href="{{ path('index.html') }}">{{ project.name }}</a></li>
             {{ macros.buildBreadcrumb(node) }}
         </ul>
 
@@ -76,9 +76,9 @@
     {% for namespace in node.children|sort_asc %}
     <li>
         <a href="{{ path(namespace|route('url')) }}" title="{{ namespace.name }}">
-            <i class="icon-grid-view-2"></i> {{ namespace.name }}
+            {{ namespace.name }}
         </a>
-        <ul class="nav nav-list nav-namespaces">
+        <ul class="list-unstyled">
             {{ self.renderNamespaceSidebar(namespace) }}
         </ul>
     </li>
@@ -92,17 +92,17 @@
 {% block content %}
     {% import _self as self %}
 
-    <div class="row-fluid">
-        <aside class="span5">
-            <ul class="side-nav nav nav-list">
+    <div class="row">
+        <aside class="col-lg-4 api-page__navigation">
+            <ul class="side-nav list-unstyled">
                 <li class="nav-header">
-                    <i class="icon-map-marker"></i> Namespaces
+                    Namespaces
                 </li>
                 {{ self.renderNamespaceSidebar(node) }}
             </ul>
         </aside>
 
-        <main class="span7 namespace">
+        <main class="col-lg-8 namespace">
             {{ self.renderNamespaceDetails(node) }}
         </main>
     </div>

@@ -1,0 +1,338 @@
+/*
+ * Styles for the API documentation built with the current template, on top of the joomla.org
+ * site template (https://cdn.joomla.org/template/css/template_4.0.x.min.css, Bootstrap 5).
+ *
+ * Documentation built with older templates uses css/overrides.css instead.
+ */
+
+:root {
+    --api-visibility-public: #55a72f;
+    --api-visibility-protected: #f0a020;
+    --api-visibility-private: #d9534f;
+    --api-muted: var(--bs-secondary-color);
+    --api-border: var(--bs-border-color);
+    --api-link-active: var(--bs-link-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Anchors are not hidden below the sticky navigation */
+html {
+    scroll-padding-top: calc(var(--api-sticky-top, 0px) + 1rem);
+}
+
+/*
+ * Sub navigation: the documentation menu
+ */
+
+.api-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+}
+
+.api-subnav .nav-pills {
+    flex: 1 1 auto;
+}
+
+.api-subnav .dropdown-menu {
+    z-index: 1010;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/*
+ * Page columns: the sidebar sticks below the navigation on large screens
+ */
+
+@media (min-width: 992px) {
+    .api-page__navigation {
+        position: sticky;
+        top: calc(var(--api-sticky-top, 0px) + 1rem);
+        align-self: flex-start;
+        max-height: calc(100vh - var(--api-sticky-top, 0px) - 2rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+/* Long signatures and names scroll or wrap instead of widening the page */
+.row > * {
+    min-width: 0;
+}
+
+.api-nav__header {
+    display: block;
+    margin: 0 0 .5rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--api-muted);
+    text-transform: uppercase;
+}
+
+/*
+ * Sidebar of the class, namespace and package pages
+ */
+
+.side-nav {
+    font-size: .8125rem;
+    word-wrap: break-word;
+}
+
+.side-nav ul {
+    margin: 0;
+    padding: 0 0 0 .75rem;
+    list-style: none;
+    text-transform: none;
+}
+
+.side-nav > .nav-header > ul {
+    margin-bottom: .75rem;
+    padding-left: 0;
+}
+
+.side-nav .nav-header,
+.api-js .side-nav-header {
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--api-muted);
+    text-transform: uppercase;
+}
+
+.api-js .side-nav-header {
+    cursor: pointer;
+}
+
+.side-nav a {
+    text-decoration: none;
+}
+
+.side-nav a:hover {
+    text-decoration: underline;
+}
+
+.side-nav li pre {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    background: none;
+    border: none;
+}
+
+/* The visibility filter only works with JavaScript */
+
+.btn-group.visibility {
+    display: none;
+    margin-bottom: 1rem;
+}
+
+.api-js .btn-group.visibility {
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+
+.visibility .btn,
+.type-filter .btn {
+    font-size: .6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Report navigation */
+
+.api-report-nav {
+    font-size: .8125rem;
+    word-wrap: break-word;
+}
+
+.api-report-nav a {
+    text-decoration: none;
+}
+
+.api-report-nav a:hover {
+    text-decoration: underline;
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+    --bs-breadcrumb-divider: "\\";
+    padding: .5rem .75rem;
+    background: var(--bs-tertiary-bg);
+    border-radius: .375rem;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Classes, namespaces and packages
+ */
+
+.namespace__functions,
+.namespace__constants,
+.namespace__traits,
+.namespace__interfaces,
+.namespace__enums,
+.namespace__classes,
+.package__functions,
+.package__constants,
+.package__traits,
+.package__interfaces,
+.package__enums,
+.package__classes {
+    padding-left: 1.25rem;
+    border-left: 1px dashed var(--api-border);
+}
+
+.element,
+.element__node {
+    margin-bottom: 1rem;
+    padding: .5rem .75rem;
+    border-left: .5rem solid var(--api-border);
+    border-radius: .375rem;
+}
+
+.element__header,
+.node__header {
+    padding-bottom: .25rem;
+    font-size: 1.25rem;
+    border-bottom: 1px dashed var(--api-border);
+}
+
+.element__details {
+    display: block;
+    margin-top: .5rem;
+    padding: .25rem 0;
+    font-weight: 700;
+    color: var(--api-muted);
+    text-align: center;
+    text-decoration: none;
+    border-top: 1px dashed var(--api-border);
+}
+
+/* Summary cards link to their page by themselves, so the "More" link is not needed */
+.api-js .element__details {
+    display: none;
+}
+
+.node--visibility-public { border-left-color: var(--api-visibility-public); }
+.node--visibility-protected { border-left-color: var(--api-visibility-protected); }
+.node--visibility-private { border-left-color: var(--api-visibility-private); }
+
+.node--visibility-public .node__header,
+.node--visibility-public .node__subheader { border-bottom-color: var(--api-visibility-public); }
+.node--visibility-protected .node__header,
+.node--visibility-protected .node__subheader { border-bottom-color: var(--api-visibility-protected); }
+.node--visibility-private .node__header,
+.node--visibility-private .node__subheader { border-bottom-color: var(--api-visibility-private); }
+
+.node__subheader {
+    margin: 1rem 0 .5rem;
+    font-size: 1rem;
+    border-bottom: 1px dashed var(--api-border);
+}
+
+.api-js .element--clickable,
+.api-js .node--clickable {
+    cursor: pointer;
+}
+
+.api-js .element--clickable:hover,
+.api-js .node--clickable:hover {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.node--clickable .collapse {
+    cursor: auto;
+}
+
+.badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.method__arguments {
+    margin-left: .75rem;
+}
+
+.method__arguments code {
+    margin-right: .75rem;
+}
+
+.element__node pre,
+.element__attributes pre {
+    overflow-x: auto;
+}
+
+.element__diagram-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/*
+ * Reports
+ */
+
+.deprecations__file,
+.markers__file,
+.errors__file {
+    margin-bottom: 1.25rem;
+}
+
+.deprecations__file--header,
+.markers__file--header,
+.errors__file--header {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    word-break: break-all;
+    border-bottom: 1px solid var(--api-border);
+}
+
+/* The type filter only works with JavaScript */
+.type-filter {
+    display: none;
+    margin-bottom: 1rem;
+}
+
+.api-js .type-filter {
+    display: inline-flex;
+}
+
+.api-report-nav li {
+    word-break: break-all;
+}
+
+/*
+ * Class hierarchy diagram
+ */
+
+.class-graph {
+    display: block;
+    width: 100%;
+    min-height: 300px;
+}
+
+.class-graph__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.class-graph__message {
+    color: #b94a48;
+}
+
+/* Code */
+
+pre code {
+    border: none;
+}

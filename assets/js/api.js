@@ -29,33 +29,43 @@
     }
 
     /*
-     * Dropdowns: <a data-toggle="dropdown"> opens the menu by adding "open" to its parent.
+     * Dropdowns (Bootstrap 5 markup): a [data-bs-toggle="dropdown"] shows the .dropdown-menu next to it.
      */
     function closeDropdowns(except) {
-        each('.open > [data-toggle="dropdown"]', function (toggle) {
-            if (toggle.parentNode !== except) {
-                toggle.parentNode.classList.remove('open');
+        each('[data-bs-toggle="dropdown"].show', function (toggle) {
+            if (toggle !== except) {
+                toggle.classList.remove('show');
                 toggle.setAttribute('aria-expanded', 'false');
+                toggle.parentNode.querySelector('.dropdown-menu').classList.remove('show');
             }
         });
     }
 
     function toggleDropdown(toggle) {
-        var parent = toggle.parentNode;
-        var open = !parent.classList.contains('open');
+        var menu = toggle.parentNode.querySelector('.dropdown-menu');
+        var open = !toggle.classList.contains('show');
 
-        closeDropdowns(parent);
-        parent.classList.toggle('open', open);
+        closeDropdowns(toggle);
+        toggle.classList.toggle('show', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (menu) {
+            // Without Popper, Bootstrap positions the menu with CSS when data-bs-popper="static" is set
+            menu.setAttribute('data-bs-popper', 'static');
+            menu.classList.toggle('show', open);
+        }
     }
 
     /*
-     * Collapse: an element with data-toggle="collapse" toggles "in" on the elements matched by data-target.
+     * Collapse (Bootstrap 5 markup): a [data-bs-toggle="collapse"] toggles "show" on its data-bs-target.
      */
     function toggleCollapse(toggle) {
-        each(toggle.getAttribute('data-target') || toggle.getAttribute('href'), function (target) {
-            target.classList.toggle('in');
+        var open = false;
+
+        each(toggle.getAttribute('data-bs-target'), function (target) {
+            open = target.classList.toggle('show');
         });
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     /*
@@ -140,30 +150,30 @@
     }
 
     /*
-     * Keep the sub navigation fixed below the main menu once the page is scrolled past it.
+     * Sticky navigation, as on the other joomla.org sites: from the "sm" breakpoint on, the menu and the
+     * sub navigation stick to the top; the sub navigation sits below the menu. --api-sticky-top is the
+     * height of both, used by the sticky columns of the documentation pages.
      */
-    function initAffix() {
-        var wrapper = document.querySelector('.subnav-wrapper');
-        var subnav = wrapper && wrapper.querySelector('.subnav');
-
-        if (!subnav || document.body.clientWidth <= 480) {
-            return;
-        }
-
+    function initStickyNavigation() {
         var menu = document.getElementById('mega-menu');
-        var offset = subnav.getBoundingClientRect().top + window.pageYOffset - (menu ? menu.offsetHeight : 0);
-
-        wrapper.style.height = subnav.offsetHeight + 'px';
+        var subnav = document.querySelector('.subnav-wrapper');
 
         function update() {
-            var fixed = window.pageYOffset > offset;
+            var sticky = window.matchMedia('(min-width: 576px)').matches;
+            var menuHeight = menu ? menu.offsetHeight : 0;
 
-            subnav.classList.toggle('affix', fixed);
-            subnav.classList.toggle('affix-top', !fixed);
+            if (subnav) {
+                subnav.style.top = sticky ? menuHeight + 'px' : '';
+            }
+
+            document.documentElement.style.setProperty(
+                '--api-sticky-top',
+                (sticky ? menuHeight + (subnav ? subnav.offsetHeight : 0) : 0) + 'px'
+            );
         }
 
-        window.addEventListener('scroll', update, {passive: true});
         update();
+        window.addEventListener('resize', update);
     }
 
     /*
@@ -423,7 +433,7 @@
 
     document.addEventListener('click', function (event) {
         var target = event.target;
-        var toggle = target.closest('[data-toggle="dropdown"]');
+        var toggle = target.closest('[data-bs-toggle="dropdown"]');
 
         if (toggle) {
             event.preventDefault();
@@ -434,7 +444,7 @@
 
         closeDropdowns();
 
-        var filterButton = target.closest('[data-toggle="buttons-checkbox"] .btn');
+        var filterButton = target.closest('[data-bs-toggle="buttons-checkbox"] .btn');
 
         if (filterButton) {
             event.preventDefault();
@@ -451,13 +461,11 @@
             return;
         }
 
-        var collapse = target.closest('[data-toggle="collapse"]');
+        // Links inside a member card navigate; they don't open or close it
+        var collapse = !target.closest('a') && target.closest('[data-bs-toggle="collapse"]');
 
         if (collapse) {
-            if (!collapse.getAttribute('data-target')) {
-                event.preventDefault();
-            }
-
+            event.preventDefault();
             toggleCollapse(collapse);
         }
 
@@ -480,7 +488,7 @@
         initSidebarHeaders();
         applyVisibilityFilter();
         applyTypeFilter();
-        initAffix();
+        initStickyNavigation();
         highlightCode();
         initClassGraph();
     }

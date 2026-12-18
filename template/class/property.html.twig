@@ -1,6 +1,6 @@
 {% import 'base/macros.html.twig' as macros %}
 
-<div class="element__node node--clickable node--property node--visibility-{{ property.visibility }}{{ property.parent.name != node.name ? ' node--inherited' : '' }}" id="property_{{ property.name }}" data-toggle="collapse" data-target="#property_{{ property.name }} .collapse">
+<div class="element__node node--clickable node--property node--visibility-{{ property.visibility }}{{ property.parent.name != node.name ? ' node--inherited' : '' }}" id="property_{{ property.name }}" data-bs-toggle="collapse" data-bs-target="#property_{{ property.name }} .collapse">
     <h3 class="node__header">{{ property.name }}</h3>
 
     {% if property.summary %}
@@ -14,13 +14,13 @@
     {% endif %}
 
     {% if (property.parent.name != node.name) or property.static or property.readOnly or property.writeOnly or property.isVirtual or property.deprecated %}
-        <div class="pull-right">
-            {% if property.parent.name != node.name %}<span class="label">inherited</span>{% endif %}
-            {% if property.static %}<span class="label">static</span>{% endif %}
-            {% if property.readOnly %}<span class="label">readonly</span>{% endif %}
-            {% if property.writeOnly %}<span class="label">write-only</span>{% endif %}
-            {% if property.isVirtual %}<span class="label">virtual</span>{% endif %}
-            {% if property.deprecated %}<span class="label label-important">deprecated</span>{% endif %}
+        <div class="float-end badges">
+            {% if property.parent.name != node.name %}<span class="badge text-bg-secondary">inherited</span>{% endif %}
+            {% if property.static %}<span class="badge text-bg-secondary">static</span>{% endif %}
+            {% if property.readOnly %}<span class="badge text-bg-secondary">readonly</span>{% endif %}
+            {% if property.writeOnly %}<span class="badge text-bg-secondary">write-only</span>{% endif %}
+            {% if property.isVirtual %}<span class="badge text-bg-secondary">virtual</span>{% endif %}
+            {% if property.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
         </div>
     {% endif %}
 
@@ -32,7 +32,7 @@
         {% endif %}
 
         {% if property.tags|length > 0 or property.deprecated %}
-            <table class="table table-condensed">
+            <table class="table table-sm">
                 <tbody>
                     {% for tagList in property.tags %}
                         {% if tagList|length %}

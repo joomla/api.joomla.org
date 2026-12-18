@@ -14,7 +14,9 @@ The `/assets` folder contains the static files used for the general website
 
 The `/template` folder is used by [phpDocumentor](https://www.phpdoc.org/) for generating the API documentation.  A general structure can be found in the `template/template.xml` file.
 
-Most of the static media assets in `/assets` (CSS, JavaScript, and images) are also used within the generated documentation via absolute URLs back to `https://api.joomla.org`; some of the images are template assets or used by the homepage.
+Most of the static media assets in `/assets` (CSS, JavaScript, and images) are also used within the generated documentation via absolute URLs back to `https://api.joomla.org`; some of the images are template assets or used by the homepage. To try changes to these files before they are deployed, build with `--setting="assets=<URL of your local assets folder>"`, e.g. `--setting="assets=http://localhost/api.joomla.org/assets"`.
+
+The pages use the joomla.org site template (`https://cdn.joomla.org/template/css/template_4.0.x.min.css`, based on Bootstrap 5), with the same header and footer as the other joomla.org sites, plus `css/api.css`. The icons of the header and footer come from Font Awesome Free (`css/fontawesome.min.css` and `webfonts/`, the stylesheet the joomla.org sites use). Documentation built with older versions of the template uses `css/overrides.css` with template 3.0.0 instead.
 
 The class hierarchy diagram is not drawn by phpDocumentor: the template writes the class relations as Graphviz source to `classes.dot`, which the CI pipeline renders with `sfdp -Tsvg classes.dot -o classes.svg` (Graphviz is required for this step; locally, run the same command in the build folder).
 

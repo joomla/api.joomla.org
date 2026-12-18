@@ -5,21 +5,21 @@
 {% endblock %}
 
 {% block content %}
-    <div class="row-fluid">
-        <aside class="span5">
-            <ul class="side-nav nav nav-list">
-                <li class="nav-header">Navigation</li>
+    <div class="row api-page">
+        <aside class="col-lg-4 api-page__navigation">
+            <ul class="list-unstyled api-report-nav">
+                <li class="api-nav__header">Navigation</li>
                 {% set markerCount = 0 %}
                 {% for file in project.files|sort_asc %}
                     {% if file.markers|length > 0 %}
-                        <li><a href="{{ path('markers.html') }}#{{ file.path }}"><i class="icon-file"></i> {{ file.path }}</a></li>
+                        <li><a href="{{ path('markers.html') }}#{{ file.path }}">{{ file.path }}</a></li>
                     {% endif %}
                     {% set markerCount = markerCount + file.markers|length %}
                 {% endfor %}
             </ul>
         </aside>
 
-        <main class="span7">
+        <main class="col-lg-8">
             <h1>Markers</h1>
 
             {% if markerCount <= 0 %}
@@ -30,9 +30,9 @@
                         {% if file.markers|length > 0 %}
                             <div class="markers__file">
                                 <h2 class="markers__file--header" id="{{ file.path }}">
-                                    {{ file.path }} <span class="pull-right badge badge-info">{{ file.markers|length }}</span>
+                                    {{ file.path }} <span class="float-end badge rounded-pill text-bg-secondary">{{ file.markers|length }}</span>
                                 </h2>
-                                <table class="table table-bordered table-condensed">
+                                <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr>
                                             <th scope="col">Type</th>
@@ -55,11 +55,6 @@
                     {% endfor %}
                 </div>
             {% endif %}
-
-            <ul class="breadcrumb">
-                <li><a href="{% if path('/') == '' %}?{% else %}{{ path('/') }}{% endif %}"><i class="icon-flag"></i></a> <span class="divider">/</span></li>
-                <li class="active">Markers</li>
-            </ul>
         </main>
     </div>
 {% endblock %}
