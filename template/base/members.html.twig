@@ -1,0 +1,30 @@
+{#
+ # "On this page": the members of a class, interface, trait or enum; empty sections are left out.
+ # visibilities limits a section to members with one of the given visibilities ('' is public).
+ #}
+
+{% macro section(title, items, type, node, visibilities) %}
+    {% set count = 0 %}
+    {% for item in items %}
+        {% if visibilities is null or (item.visibility ~ '') in visibilities %}
+            {% set count = count + 1 %}
+        {% endif %}
+    {% endfor %}
+    {% if count > 0 %}
+        <li class="api-members__section">
+            <span class="api-nav__header">{{ title }}</span>
+            <ul class="list-unstyled">
+                {% for item in items|sort_asc %}
+                    {% if visibilities is null or (item.visibility ~ '') in visibilities %}
+                        <li class="{{ type }}{{ item.parent.name != node.name ? ' inherited' }}">
+                            <a href="{{ link(node) }}#{{ type }}_{{ item.name }}" title="{{ item.name }}{{ item.summary ? ' :: ' ~ item.summary }}">
+                                <span>{{ type == 'property' ? '$' }}{{ item.name }}</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </li>
+    {% endif %}
+{% endmacro %}
+

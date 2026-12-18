@@ -1,0 +1,75 @@
+{#
+ # Site navigation: a namespace tree with the path to the current page opened and the
+ # elements of the current namespace listed under it. Used in the left column.
+ #}
+
+{% macro namespaceTree(namespace, openPath, currentNamespace, current, depth) %}
+    {% import _self as self %}
+    {% set fqsen = namespace.fullyQualifiedStructuralElementName ~ '' %}
+    {% set isOpen = fqsen in openPath or depth == 0 %}
+    {% set isCurrent = fqsen == currentNamespace %}
+    {% set elements = namespace.interfaces.merge(namespace.classes).merge(namespace.traits).merge(namespace.enums) %}
+    <li class="api-nav__namespace{{ isCurrent ? ' api-nav__namespace--current' }}">
+        {% if namespace.children|length > 0 or (isCurrent and elements|length > 0) %}
+            <details{{ isOpen or isCurrent ? ' open' }}>
+                <summary><a href="{{ link(namespace) }}"{{ isCurrent and current is null ? ' aria-current="page"' }}>{{ namespace.name }}</a></summary>
+                <ul>
+                    {% for child in namespace.children|sort_asc %}
+                        {{ self.namespaceTree(child, openPath, currentNamespace, current, depth + 1) }}
+                    {% endfor %}
+                    {% if isCurrent %}
+                        {% for element in elements|sort_asc %}
+                            {% set elementFqsen = element.fullyQualifiedStructuralElementName ~ '' %}
+                            <li class="api-nav__element api-nav__element--{{ element is interface ? 'interface' : (element is trait ? 'trait' : (element is enum ? 'enum' : 'class')) }}">
+                                <a href="{{ link(element) }}"{{ elementFqsen == current ? ' aria-current="page"' }}>{{ element.name }}</a>
+                            </li>
+                        {% endfor %}
+                    {% endif %}
+                </ul>
+            </details>
+        {% else %}
+            <a href="{{ link(namespace) }}"{{ isCurrent and current is null ? ' aria-current="page"' }}>{{ namespace.name }}</a>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% macro render(node) %}
+    {% import _self as self %}
+    {% set openPath = [] %}
+    {% set currentNamespace = '' %}
+    {% set current = null %}
+    {% if node %}
+        {% for ns in breadcrumbs(node) %}
+            {% set openPath = openPath|merge([ns.fullyQualifiedStructuralElementName ~ '']) %}
+        {% endfor %}
+        {% if node is namespace %}
+            {% set currentNamespace = node.fullyQualifiedStructuralElementName ~ '' %}
+        {% else %}
+            {% set currentNamespace = openPath|last %}
+            {% set current = node.fullyQualifiedStructuralElementName ~ '' %}
+        {% endif %}
+    {% endif %}
+    {# Collapsible on small screens; api.js closes it there #}
+    <nav class="api-nav" aria-label="Namespaces">
+        <details class="api-nav__toggle" open>
+            <summary class="api-nav__header">Namespaces</summary>
+            <ul class="api-nav__tree">
+                {% for namespace in project.namespace.children|sort_asc %}
+                    {{ self.namespaceTree(namespace, openPath, currentNamespace, current, 0) }}
+                {% endfor %}
+            </ul>
+        </details>
+    </nav>
+{% endmacro %}
+
+{% macro breadcrumb(node) %}
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb api-breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('index.html') }}">{{ project.name }}</a></li>
+            {% for ns in breadcrumbs(node) %}
+                <li class="breadcrumb-item"><a href="{{ link(ns) }}">{{ ns.name }}</a></li>
+            {% endfor %}
+            <li class="breadcrumb-item active" aria-current="page">{{ node.name }}</li>
+        </ol>
+    </nav>
+{% endmacro %}

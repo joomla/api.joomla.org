@@ -1,85 +1,18 @@
 {% use 'base/sidebar.html.twig' %}
 
-{% block sidebar_buttons %}
-    <div class="btn-group btn-group-sm visibility" data-bs-toggle="buttons-checkbox">
-        <button type="button" class="btn btn-outline-secondary public active" aria-pressed="true" title="Show public elements">Public</button>
-        <button type="button" class="btn btn-outline-secondary protected" aria-pressed="false" title="Show protected elements">Protected</button>
-        <button type="button" class="btn btn-outline-secondary private" aria-pressed="false" title="Show private elements">Private</button>
-        <button type="button" class="btn btn-outline-secondary inherited active" aria-pressed="true" title="Show inherited elements">Inherited</button>
-    </div>
-{% endblock %}
-
-{% block sidebar_entry %}
-    <li class="{{ type }} {{ item.visibility }}{{ item.parent.name != node.name ? ' inherited' : '' }}">
-        <a href="{{ link(node) }}#{{ type }}_{{ item.name }}" title="{{ item.name }} :: {{ item.summary }}">
-            <span class="methodName">{{ item.name }}</span>
-        </a>
-    </li>
-{% endblock %}
-
 {% block sidebar_content %}
-    <ul class="side-nav list-unstyled">
-        <li class="nav-header">
-            Methods
-            <ul>
-                {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
-                {% for item in node.methods.merge(specialMethods)|sort_asc %}
-                    {% set type = 'method' %}
-                    {% if item.visibility == '' or item.visibility == 'public' %}
-                        {{ block('sidebar_entry') }}
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        </li>
-        <li class="nav-header protected">» Protected
-            <ul>
-                {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
-                {% for item in node.methods.merge(specialMethods)|sort_asc %}
-                    {% set type = 'method' %}
-                    {% if item.visibility == 'protected' %}
-                        {{ block('sidebar_entry') }}
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        </li>
-        <li class="nav-header private">» Private
-            <ul>
-                {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
-                {% for item in node.methods.merge(specialMethods)|sort_asc %}
-                    {% set type = 'method' %}
-                    {% if item.visibility == 'private' %}
-                        {{ block('sidebar_entry') }}
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        </li>
-        <li class="nav-header">
-            Constants
-            {% if node.constants.merge(node.inheritedConstants)|length > 0 %}
-            <ul>
-                {% for constant in node.constants.merge(node.inheritedConstants)|sort_asc %}
-                <li class="constant {{ constant.visibility }}">
-                    <a href="{{ link(node) }}#constant_{{ constant.name }}" title="{{ constant.name }} :: {{ constant.summary }}">
-                        <pre>{{ constant.name }}</pre>
-                    </a>
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        </li>
-        {% if node is enum and node.cases|length > 0 %}
-        <li class="nav-header">
-            Cases
-            <ul>
-                {% for case in node.cases|sort_asc %}
-                <li class="case">
-                    <a href="{{ link(node) }}#case_{{ case.name }}" title="{{ case.name }} :: {{ case.summary }}">
-                        <pre>{{ case.name }}</pre>
-                    </a>
-                </li>
-                {% endfor %}
-            </ul>
-        </li>
+    {% import 'base/members.html.twig' as members %}
+    {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
+    {% set methods = node.methods.merge(specialMethods) %}
+    {% set specialProperties = node.magicProperties ? node.inheritedProperties.merge(node.magicProperties) : node.inheritedProperties %}
+    <ul class="list-unstyled api-members">
+        {{ members.section('Methods', methods, 'method', node, ['', 'public']) }}
+        {{ members.section('Protected methods', methods, 'method', node, ['protected']) }}
+        {{ members.section('Private methods', methods, 'method', node, ['private']) }}
+        {{ members.section('Properties', node.properties.merge(specialProperties), 'property', node, null) }}
+        {{ members.section('Constants', node.constants.merge(node.inheritedConstants), 'constant', node, null) }}
+        {% if node is enum %}
+            {{ members.section('Cases', node.cases, 'case', node, null) }}
         {% endif %}
     </ul>
 {% endblock %}

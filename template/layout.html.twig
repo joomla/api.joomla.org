@@ -56,17 +56,6 @@
                     <ul class="nav nav-pills">
                         <li class="nav-item"><a class="nav-link" href="https://api.joomla.org">Joomla! API Index</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ path('index.html') }}">{{ project.name }}</a></li>
-                        {% if project.namespace.children|length > 0 %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">API Documentation</a>
-                            <ul class="dropdown-menu">
-                                <li><h6 class="dropdown-header">Namespaces</h6></li>
-                                {% for namespace in project.namespace.children %}
-                                <li><a class="dropdown-item" href="{{ path(namespace|route('url')) }}">{{ namespace.name }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        </li>
-                        {% endif %}
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Charts</a>
                             <ul class="dropdown-menu">

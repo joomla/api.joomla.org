@@ -28,18 +28,6 @@
     <span class="badge text-bg-info">{{ count }}</span>
 {% endmacro %}
 
-{% macro buildBreadcrumb(element) %}
-    {% import _self as self %}
-
-    {% if element.parentNamespace and element.parentNamespace.name != '\\' %}
-        {{ self.buildBreadcrumb(element.parentNamespace) }}
-    {% elseif element.parent and element.parent.name != '\\' %}
-        {{ self.buildBreadcrumb(element.parent) }}
-    {% endif %}
-
-    <li class="breadcrumb-item">{{ element.name }}</li>
-{% endmacro %}
-
 {% macro elementSummary(element, type) %}
     <div class="element element--clickable element--{{ type }} element--visibility-{{ type not in ['function', 'constant'] ? element.visibility : 'public' }}" id="{{ type }}_{{ element.name }}"{% if type in ['function', 'constant'] %} data-bs-toggle="collapse" data-bs-target="#{{ type }}_{{ element.name }} .collapse"{% endif %}>
         <div>
