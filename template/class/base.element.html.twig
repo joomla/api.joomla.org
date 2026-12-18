@@ -1,112 +1,74 @@
 {% import 'base/macros.html.twig' as macros %}
 
-<h1 class="element__header">
-    {{ node.name }}
-    {% if node is enum and node.backedType %}<code class="element__backed-type">: {{ node.backedType }}</code>{% endif %}
-</h1>
+<header class="element__head">
+    <h1 class="element__header">
+        <span class="element__name">
+            {{ node.name }}
+            {% if node is enum and node.backedType %}<code class="element__backed-type">: {{ node.backedType }}</code>{% endif %}
+        </span>
+        <span class="element__links">
+            <a class="element__link" href="{{ path('graph_class.html') }}#{{ (node.FullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|url_encode }}" title="Show in the class diagram" aria-label="Show in the class diagram">
+                <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="1" width="5" height="4" rx=".6"/><rect x="1" y="11" width="5" height="4" rx=".6"/><rect x="10" y="11" width="5" height="4" rx=".6"/><path d="M8 5v3M3.5 8h9M3.5 8v3M12.5 8v3"/></svg>
+            </a>
+        </span>
+        {{ macros.badges(node, false) }}
+    </h1>
 
-{% if node.parent|length or node.interfaces|length %}
-    <small class="float-end badges">
+    {% if node.summary %}
+        <p class="element__summary">{{ node.summary }}</p>
+    {% endif %}
+
+    {% set meta %}
         {% if node.parent|length %}
-            Extends {{ node.parent|route|join(', ')|raw }}
+            <dt>Extends</dt>
+            <dd>{{ node.parent|route|join(', ')|raw }}</dd>
         {% endif %}
         {% if node.interfaces|length %}
-            Implements {{ node.interfaces|route|join(', ')|raw }}
+            <dt>Implements</dt>
+            <dd>{{ node.interfaces|route|join(', ')|raw }}</dd>
         {% endif %}
-    </small>
-{% endif %}
-
-{% if node.summary %}
-    <p class="element__summary">{{ node.summary }}</p>
-{% endif %}
-
-<a class="element__diagram-link" href="{{ path('graph_class.html') }}#{{ (node.FullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|url_encode }}">Show in class diagram</a>
-
-{% include 'class/attributes.html.twig' with {'node': node} %}
-
-{% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated or node.description %}
-    <div class="element__description">
-        {% if node.final or node.abstract or (node is class and node.readOnly) or node.deprecated %}
-            <div class="float-end badges">
-                {% if node.final %}<span class="badge text-bg-secondary">final</span>{% endif %}
-                {% if node.abstract %}<span class="badge text-bg-secondary">abstract</span>{% endif %}
-                {% if node is class and node.readOnly %}<span class="badge text-bg-secondary">readonly</span>{% endif %}
-                {% if node.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
-            </div>
+        {% if node.usedTraits|default([])|length %}
+            <dt>Uses</dt>
+            <dd>{{ node.usedTraits|route|join(', ')|raw }}</dd>
         {% endif %}
-        {% if node.description %}{{ node.description|description|markdown|raw }}{% endif %}
-    </div>
-{% endif %}
+        {{ macros.tagRows(node, ['method', 'property', 'property-read', 'property-write', 'codeCoverageIgnore']) }}
+    {% endset %}
+    {% if meta|trim %}
+        <dl class="element__meta">{{ meta }}</dl>
+    {% endif %}
 
-{% if node.tags|length or node.deprecated %}
-    <table class="table table-sm">
-        {% for tagList in node.tags %}
-            {% if tagList|length %}
-                {% if tagList.0.name not in ['method', 'property', 'codeCoverageIgnore'] %}
-                    {% if tagList.0.name == 'package' and tagList.0.description == 'Default' %}
-                        {# Do not display the package tag if its value is "Default" #}
-                    {% else %}
-                        <tr>
-                            <th scope="row">
-                                {{ tagList.0.name }}
-                                {% if tagList.0.type %}
-                                    {{ tagList.0.type|route|join('|')|raw }}
-                                {% endif %}
-                            </th>
-                            <td>
-                                {% for tag in tagList %}
-                                    {% if tag.name == 'since' %}
-                                        {{ tag.version|markdown|raw }}
-                                    {% elseif tag.name == 'deprecated' %}
-                                        {{ (tag.version ~ ' ' ~ (tag.description|description))|markdown|raw }}
-                                    {% elseif tag.name == 'see' %}
-                                        {% if tag.reference|slice(0, 4) == 'http' %}
-                                            {{ tag.reference|markdown|raw }}
-                                        {% else %}
-                                            {{ tag.reference|route|raw }}
-                                        {% endif %}
-                                    {% elseif tag.name == 'throws' %}
-                                        {% set tTypes = tag.type|route|join('|')|raw %}
-                                        {{ ('<code>' ~ tTypes ~ '</code>' ~ (tag.description|description))|markdown|raw }}
-                                    {% else %}
-                                        {{ tag.description|description|markdown|raw }}
-                                    {% endif %}
-                                {% endfor %}
-                            </td>
-                        </tr>
-                    {% endif %}
-                {% endif %}
-            {% endif %}
-        {% endfor %}
-        {% include 'class/deprecations.html.twig' with {'node': node} %}
-    </table>
-{% endif %}
+    {% include 'class/attributes.html.twig' with {'node': node} %}
+
+    {% if not node.description.empty %}
+        <div class="element__description">{{ node.description|description|markdown|raw }}</div>
+    {% endif %}
+</header>
 
 {% set specialMethods = node.magicMethods ? node.inheritedMethods.merge(node.magicMethods) : node.inheritedMethods %}
 {% if node.methods.merge(specialMethods)|length > 0 %}
-    <h2>Methods</h2>
+    <h2 class="element__section">Methods</h2>
     {% for method in node.methods.merge(specialMethods)|sort_asc %}
         {% include 'class/method.html.twig' with {'method': method, 'node': node} %}
     {% endfor %}
 {% endif %}
 
-{% if node.constants.merge(node.inheritedConstants)|length > 0 %}
-    <h2>Constants</h2>
-    {% for constant in node.constants.merge(node.inheritedConstants) %}
-        {% include 'class/constant.html.twig' with {'constant': constant, 'node': node} %}
-    {% endfor %}
-{% endif %}
-
 {% set specialProperties = node.magicProperties ? node.inheritedProperties.merge(node.magicProperties) : node.inheritedProperties %}
 {% if node.properties.merge(specialProperties)|length > 0 %}
-    <h2>Properties</h2>
-    {% for property in node.properties.merge(specialProperties) %}
+    <h2 class="element__section">Properties</h2>
+    {% for property in node.properties.merge(specialProperties)|sort_asc %}
         {% include 'class/property.html.twig' with {'property': property, 'node': node} %}
     {% endfor %}
 {% endif %}
 
+{% if node.constants.merge(node.inheritedConstants)|length > 0 %}
+    <h2 class="element__section">Constants</h2>
+    {% for constant in node.constants.merge(node.inheritedConstants)|sort_asc %}
+        {% include 'class/constant.html.twig' with {'constant': constant, 'node': node} %}
+    {% endfor %}
+{% endif %}
+
 {% if node is enum and node.cases|length > 0 %}
-    <h2>Cases</h2>
+    <h2 class="element__section">Cases</h2>
     {% for case in node.cases %}
         {% include 'class/case.html.twig' with {'case': case, 'node': node} %}
     {% endfor %}

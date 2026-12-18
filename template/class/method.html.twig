@@ -1,24 +1,16 @@
-{% import 'base/macros.html.twig' as macros %}
-
-<div class="element__node node--clickable node--method node--visibility-{{ method.visibility }}{{ method.parent.name != node.name ? ' node--inherited' : '' }}" id="method_{{ method.name }}" data-bs-toggle="collapse" data-bs-target="#method_{{ method.name }} .collapse">
-    <h3 class="node__header">{{ method.name }}</h3>
-
-    {% if method.summary %}
-        {{ method.summary|markdown|raw }}
-    {% endif %}
-
+{# A method, or a function of a namespace (node is then the namespace) #}
+{% set isFunction = node is namespace %}
+{% set summary %}{% if method.summary %}{{ method.summary|markdown|raw }}{% endif %}{% endset %}
+{% set signature %}
     <pre><code class="language-php">{{ method.hasReturnByReference ? '&' }}{{ method.name }}({% for argument in method.arguments %}{{ argument.type ? argument.type ~ ' ' }}{{ argument.byReference ? '&' }}{{ argument.isVariadic ? '...' }}${{ argument.name }}{{ argument.default ? ' = ' ~ argument.default }}{% if not loop.last %}, {% endif %}{% endfor %}){{ method.response.type ? ': ' ~ method.response.type }}</code></pre>
-
-    {% if (method.parent.name != node.name) or method.static or method.final or method.abstract or (method.tags.api is defined) or method.deprecated %}
-        <div class="float-end badges">
-            {% if method.parent.name != node.name %}<span class="badge text-bg-secondary">inherited</span>{% endif %}
-            {% if method.static %}<span class="badge text-bg-secondary">static</span>{% endif %}
-            {% if method.final %}<span class="badge text-bg-secondary">final</span>{% endif %}
-            {% if method.abstract %}<span class="badge text-bg-secondary">abstract</span>{% endif %}
-            {% if method.tags.api is defined %}<span class="badge text-bg-info">api</span>{% endif %}
-            {% if method.deprecated %}<span class="badge text-bg-danger">deprecated</span>{% endif %}
-        </div>
-    {% endif %}
-
-    {% include 'class/details.method.html.twig' with {'method': method} %}
-</div>
+{% endset %}
+{% set details %}{% include 'class/details.method.html.twig' with {'method': method} %}{% endset %}
+{% include 'class/member.html.twig' with {
+    'member': method,
+    'type': isFunction ? 'function' : 'method',
+    'id': (isFunction ? 'function_' : 'method_') ~ method.name,
+    'inherited': not isFunction and method.parent.name != node.name,
+    'summary': summary,
+    'signature': signature,
+    'details': details
+} %}

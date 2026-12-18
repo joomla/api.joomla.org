@@ -236,26 +236,114 @@ html {
 }
 
 /*
- * Classes, namespaces and packages
+ * Class, interface, trait and enum pages
  */
 
-.namespace__functions,
-.namespace__constants,
-.namespace__traits,
-.namespace__interfaces,
-.namespace__enums,
-.namespace__classes,
-.package__functions,
-.package__constants,
-.package__traits,
-.package__interfaces,
-.package__enums,
-.package__classes {
-    padding-left: 1.25rem;
-    border-left: 1px dashed var(--api-border);
+.element__head {
+    margin-bottom: 2rem;
 }
 
-.element,
+.element__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+    padding-bottom: .25rem;
+    font-size: 1.75rem;
+    border-bottom: 1px dashed var(--api-border);
+}
+
+.element__links {
+    display: inline-flex;
+    gap: .35rem;
+}
+
+.element__link {
+    display: inline-block;
+    line-height: 1;
+    color: var(--api-muted);
+}
+
+.element__link:hover,
+.element__link:focus {
+    color: var(--api-link-active);
+}
+
+.element__link svg {
+    display: block;
+}
+
+/* Badges at the right of the name of an element or member */
+.badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-left: auto;
+    font-size: .75rem;
+}
+
+.element__header .badges {
+    font-size: .875rem;
+}
+
+.badges .badge {
+    font-weight: 600;
+}
+
+.element__summary {
+    margin: .75rem 0;
+    font-size: 1.1rem;
+}
+
+/* Definition lists: Extends, Implements, the tags, the arguments of a method */
+.element__meta,
+.node__tags,
+.method__arguments {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .25rem 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.element__meta dt,
+.node__tags dt,
+.method__arguments dt {
+    font-weight: 600;
+}
+
+.element__meta dd,
+.node__tags dd,
+.method__arguments dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.element__meta dd > p:last-child,
+.node__tags dd > p:last-child,
+.method__arguments dd > p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+    .element__meta,
+    .node__tags,
+    .method__arguments {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .element__meta dd,
+    .node__tags dd,
+    .method__arguments dd {
+        margin-bottom: .5rem;
+    }
+}
+
+.element__section {
+    margin: 2rem 0 1rem;
+}
+
+/* Members */
+
 .element__node {
     margin-bottom: 1rem;
     padding: .5rem .75rem;
@@ -263,53 +351,15 @@ html {
     border-radius: .375rem;
 }
 
-.element__header,
-.node__header {
-    padding-bottom: .25rem;
-    font-size: 1.25rem;
-    border-bottom: 1px dashed var(--api-border);
-}
-
-.element__details {
-    display: block;
-    margin-top: .5rem;
-    padding: .25rem 0;
-    font-weight: 700;
-    color: var(--api-muted);
-    text-align: center;
-    text-decoration: none;
-    border-top: 1px dashed var(--api-border);
-}
-
-/* Summary cards link to their page by themselves, so the "More" link is not needed */
-.api-js .element__details {
-    display: none;
-}
-
 .node--visibility-public { border-left-color: var(--api-visibility-public); }
 .node--visibility-protected { border-left-color: var(--api-visibility-protected); }
 .node--visibility-private { border-left-color: var(--api-visibility-private); }
 
-.node--visibility-public .node__header,
-.node--visibility-public .node__subheader { border-bottom-color: var(--api-visibility-public); }
-.node--visibility-protected .node__header,
-.node--visibility-protected .node__subheader { border-bottom-color: var(--api-visibility-protected); }
-.node--visibility-private .node__header,
-.node--visibility-private .node__subheader { border-bottom-color: var(--api-visibility-private); }
-
-.node__subheader {
-    margin: 1rem 0 .5rem;
-    font-size: 1rem;
-    border-bottom: 1px dashed var(--api-border);
-}
-
-.api-js .element--clickable,
-.api-js .node--clickable {
+.node--clickable {
     cursor: pointer;
 }
 
-.api-js .element--clickable:hover,
-.api-js .node--clickable:hover {
+.node--clickable:hover {
     background-color: var(--bs-tertiary-bg);
 }
 
@@ -317,28 +367,34 @@ html {
     cursor: auto;
 }
 
-.badges {
-    display: inline-flex;
+.node__header {
+    display: flex;
     flex-wrap: wrap;
-    gap: .25rem;
+    align-items: center;
+    gap: .25rem .5rem;
+    margin: 0 0 .5rem;
+    padding-bottom: .25rem;
+    font-size: 1.25rem;
+    border-bottom: 1px dashed var(--api-border);
 }
 
-.method__arguments {
-    margin-left: .75rem;
+.node--visibility-public .node__header { border-bottom-color: var(--api-visibility-public); }
+.node--visibility-protected .node__header { border-bottom-color: var(--api-visibility-protected); }
+.node--visibility-private .node__header { border-bottom-color: var(--api-visibility-private); }
+
+.node__summary > p:last-child {
+    margin-bottom: .5rem;
 }
 
-.method__arguments code {
-    margin-right: .75rem;
+.node__subheader {
+    margin: 1rem 0 .5rem;
+    font-size: 1rem;
 }
 
-.element__node pre,
-.element__attributes pre {
+.element__attributes pre,
+.element__node pre {
+    margin-bottom: .5rem;
     overflow-x: auto;
-}
-
-.element__diagram-link {
-    display: inline-block;
-    margin-bottom: 1rem;
 }
 
 /*

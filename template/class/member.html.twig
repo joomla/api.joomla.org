@@ -1,0 +1,20 @@
+{#
+ # A member of a class, interface, trait or enum, or a function or constant of a namespace.
+ # Variables: node (the page element), member, type, id, inherited, summary, signature, details.
+ # The member only opens and closes when it has details.
+ #}
+{% import 'base/macros.html.twig' as macros %}
+{% set hasDetails = details|trim is not empty %}
+<div class="element__node node--{{ type }} node--visibility-{{ (member.visibility ~ '') ?: 'public' }}{{ inherited ? ' node--inherited' }}{{ hasDetails ? ' node--clickable' }}" id="{{ id }}"{% if hasDetails %} data-bs-toggle="collapse" data-bs-target="#{{ id }} > .collapse" aria-expanded="false"{% endif %}>
+    <h3 class="node__header">
+        <span class="node__name">{{ member.name }}</span>
+        {{ macros.badges(member, inherited) }}
+    </h3>
+    {% if summary|trim %}
+        <div class="node__summary">{{ summary }}</div>
+    {% endif %}
+    {{ signature }}
+    {% if hasDetails %}
+        <div class="collapse">{{ details }}</div>
+    {% endif %}
+</div>

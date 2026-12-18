@@ -423,20 +423,20 @@
             return;
         }
 
-        // Links inside a member card navigate; they don't open or close it
-        var collapse = !target.closest('a') && target.closest('[data-bs-toggle="collapse"]');
+        var collapse = target.closest('[data-bs-toggle="collapse"]');
+
+        // Member cards: links navigate, and clicks in the opened details or while selecting text don't close it
+        if (collapse && collapse.classList.contains('element__node')) {
+            var inDetails = target.closest('.collapse') && collapse.contains(target.closest('.collapse'));
+
+            if (target.closest('a') || inDetails || String(window.getSelection()).trim() !== '') {
+                return;
+            }
+        }
 
         if (collapse) {
             event.preventDefault();
             toggleCollapse(collapse);
-        }
-
-        // Make the whole summary card of a class, interface, trait or enum link to its page
-        var card = target.closest('.element--clickable');
-        var link = card && !target.closest('a') && card.querySelector('.element__details');
-
-        if (link) {
-            window.location.href = link.href;
         }
     });
 
