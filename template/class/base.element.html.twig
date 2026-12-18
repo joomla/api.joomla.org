@@ -20,6 +20,8 @@
     <p class="element__summary">{{ node.summary }}</p>
 {% endif %}
 
+<a class="element__diagram-link" href="{{ path('graph_class.html') }}#{{ (node.FullyQualifiedStructuralElementName ~ '')|trim('\\', 'left')|url_encode }}">Show in class diagram</a>
+
 {% include 'class/attributes.html.twig' with {'node': node} %}
 
 {% if node.final or node.abstract or (node.tags.deprecated is defined) or node.description %}

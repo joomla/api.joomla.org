@@ -88,14 +88,25 @@ steps:
     commands:
       - |
         if [ "$JTYPE" = "framework" ]; then 
-        phpdoc -d "./repos/*/src" -t "./build/framework-$JVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! Framework $JVERSION.x API" -i "./repos/string/src/phputf8" --defaultpackagename "Joomla Framework" --setting=graphs.enabled=true
+        phpdoc -d "./repos/*/src" -t "./build/framework-$JVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! Framework $JVERSION.x API" -i "./repos/string/src/phputf8" --defaultpackagename "Joomla Framework"
         fi
       - |
         if [ "$JTYPE" = "cms" ]; then
         export MINORVERSION=${JVERSION%.*}
         export MAJORVERSION=${JVERSION%%.*}
-        phpdoc -d "./repos/joomla-cms/libraries/src" -t "./build/cms-$MAJORVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! CMS $MINORVERSION.x API" --defaultpackagename "Joomla CMS" --setting=graphs.enabled=true
+        phpdoc -d "./repos/joomla-cms/libraries/src" -t "./build/cms-$MAJORVERSION/" --cache-folder "/tmp/phpdocumentor-cache" --template "./template/" --title "Joomla! CMS $MINORVERSION.x API" --defaultpackagename "Joomla CMS"
         fi
+
+  - name: render_class_diagram
+    image: debian:stable-slim
+    commands:
+      - apt-get update -qq
+      - apt-get install -y -qq --no-install-recommends graphviz > /dev/null
+      - |
+        for dotfile in build/*/classes.dot; do
+        sfdp -Tsvg "$dotfile" -o "$(dirname "$dotfile")/classes.svg"
+        rm "$dotfile"
+        done
 
   - name: deploy_documentation
     image: joomlaprojects/docker-images:packager
@@ -144,6 +155,6 @@ trigger:
 
 ---
 kind: signature
-hmac: ec74bcbac90172084f0eb242f1188d77e745ec414dd2b06a6501d56fdb6fa88c
+hmac: 371831746e31fa2385fac5cd333bac59fe1f8120490968665e01c1dcbd9907d6
 
 ...
