@@ -12,7 +12,7 @@
                 {% set markerCount = 0 %}
                 {% for file in project.files|sort_asc %}
                     {% if file.markers|length > 0 %}
-                        <li><a href="#{{ file.path }}"><i class="icon-file"></i> {{ file.path }}</a></li>
+                        <li><a href="{{ path('markers.html') }}#{{ file.path }}"><i class="icon-file"></i> {{ file.path }}</a></li>
                     {% endif %}
                     {% set markerCount = markerCount + file.markers|length %}
                 {% endfor %}
@@ -29,7 +29,6 @@
                     {% for file in project.files|sort_asc %}
                         {% if file.markers|length > 0 %}
                             <div class="markers__file">
-                                <a name="{{ file.path }}" id="{{ file.path }}"></a>
                                 <h2 class="markers__file--header" id="{{ file.path }}">
                                     {{ file.path }} <span class="pull-right badge badge-info">{{ file.markers|length }}</span>
                                 </h2>
