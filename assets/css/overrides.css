@@ -188,3 +188,41 @@ pre code {
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Open Sans', sans-serif;
 }
+
+/*
+ * Enhancements applied by js/api.js (the .api-js class is set by that script).
+ * Documentation built with older templates uses js/template.js and is not affected.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+    html.api-js {
+        scroll-behavior: smooth;
+    }
+}
+
+.api-js .btn-group.visibility,
+.api-js .btn-group.type-filter {
+    display: block;
+}
+
+/* Summary cards link to their page by themselves, so the "More" link is not needed */
+.api-js .element__details {
+    display: none;
+}
+
+.api-js .element--clickable,
+.api-js .node--clickable,
+.api-js .side-nav-header {
+    cursor: pointer;
+}
+
+.class-graph {
+    display: block;
+    width: 100%;
+    min-height: 300px;
+}
+
+.api-js .element--clickable:hover,
+.api-js .node--clickable:hover {
+    background-color: #f8fdf6;
+}
