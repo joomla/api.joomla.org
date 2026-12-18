@@ -41,11 +41,8 @@
             <link href="https://fonts.googleapis.com/css?family=Open+Sans:400" rel="stylesheet" />
         {% endblock %}
         {% block javascripts %}
-            <script src="https://api.joomla.org/js/jquery-1.12.4.min.js"></script>
-            <script src="https://api.joomla.org/js/jquery-migrate-1.4.1.min.js"></script>
-            <script src="https://api.joomla.org/js/bootstrap.min.js"></script>
-            <script src="https://api.joomla.org/js/template.js"></script>
-            <script src="https://api.joomla.org/js/prism.min.js"></script>
+            <script src="https://api.joomla.org/js/prism.min.js" data-manual></script>
+            <script src="https://api.joomla.org/js/api.js"></script>
         {% endblock %}
     </head>
     <body class="site">
@@ -176,22 +173,19 @@
                         <li>
                             <a href="{{ path('index.html') }}">{{ project.name }}</a>
                         </li>
+                        {% if project.namespace.children|length > 0 %}
                         <li class="dropdown">
                             <a id="api" href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 API Documentation <b class="caret"></b>
                             </a>
                             <ul class="dropdown-menu">
-                                {% if (project.namespace.children|length > 0) %}
-                                    <li><a>Namespaces</a></li>
-                                    {% for namespace in project.namespace.children %}
-                                    <li><a href="{{ path(namespace|route('url')) }}">{{ namespace.name }}</a></li>
-                                    {% endfor %}
-                                {% endif %}
-                                {% if (project.index.packages|length) %}
-                                    <li><a>Packages</a></li>
-                                {% endif %}
+                                <li><a>Namespaces</a></li>
+                                {% for namespace in project.namespace.children %}
+                                <li><a href="{{ path(namespace|route('url')) }}">{{ namespace.name }}</a></li>
+                                {% endfor %}
                             </ul>
                         </li>
+                        {% endif %}
                         <li class="dropdown" id="charts-menu">
                             <a id="charts" href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 Charts <b class="caret"></b>

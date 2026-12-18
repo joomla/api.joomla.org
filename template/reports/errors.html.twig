@@ -11,9 +11,9 @@
                 <li class="nav-header">Filter type</li>
                 <li>
                     <div class="btn-group type-filter" data-toggle="buttons-checkbox">
-                        <button class="btn critical">Critical</button>
-                        <button class="btn error">Error</button>
-                        <button class="btn notice">Notice</button>
+                        <button class="btn critical active" aria-pressed="true" title="Show critical errors">Critical</button>
+                        <button class="btn error active" aria-pressed="true" title="Show errors">Error</button>
+                        <button class="btn notice active" aria-pressed="true" title="Show notices">Notice</button>
                     </div>
                 </li>
                 <li class="nav-header">Navigation</li>
@@ -61,7 +61,7 @@
                                     <tbody>
                                         {% for error in file.allerrors %}
                                             {% if error.code != 'PPC:ERR-50000' %}
-                                                <tr class="{{ error.severity }}">
+                                                <tr class="{{ error.severity|lower }}">
                                                     <td>{{ error.severity }}</td>
                                                     <td>{{ error.line }}</td>
                                                     <td>{{ error.code|trans(error.context) }}</td>

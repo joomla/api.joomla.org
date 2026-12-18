@@ -16,6 +16,8 @@ The `/template` folder is used by [phpDocumentor](https://www.phpdoc.org/) for g
 
 Most of the static media assets in `/assets` (CSS, JavaScript, and images) are also used within the generated documentation via absolute URLs back to `https://api.joomla.org`; some of the images are template assets or used by the homepage.
 
+The current template and the static pages only use `js/api.js` (plain JavaScript), `js/prism.min.js` and, on the class hierarchy diagram, `js/svg-pan-zoom.min.js`. `js/template.js`, jQuery, jquery-migrate, `js/bootstrap.min.js` and the iviewer files are no longer used by the template, but documentation built with older versions of it still loads them from the server, so they have to stay until all of that documentation has been rebuilt.
+
 ## Website Structure
 
 The live website currently has the following top level directories.  The generated documentation is not checked into version control.
